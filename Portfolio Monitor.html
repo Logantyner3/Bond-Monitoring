@@ -1,0 +1,1469 @@
+<!DOCTYPE html>
+<!-- saved from url=(0077)file:///C:/Users/logltyne/OneDriveCloudTemp_Business1/W86ZPJYX/index%202.html -->
+<html lang="en"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portfolio Monitor</title>
+  <style>
+:root {
+  --navy: #12284a; --navy2: #1d3a66; --bg: #f3f5f8; --panel: #fff; --line: #dde2ea; --text: #1d2430; --muted: #6b7686;
+  --accent: #1f5fa8; --pos: #1d7a46; --neg: #b3261e; --warn: #9a6200; --hl: #fff6db; --s1: #2f6db5; --s2: #c98a1b;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 13px/1.45 "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); }
+.topbar { display: flex; align-items: center; gap: 24px; background: var(--navy); color: #fff; padding: 0 20px; height: 52px; position: sticky; top: 0; z-index: 10; }
+.brand { font-weight: 600; font-size: 15px; letter-spacing: .3px; white-space: nowrap; }
+.nav { display: flex; gap: 2px; }
+.nav button { background: none; border: 0; color: #c9d4e5; padding: 16px 14px; font: inherit; cursor: pointer; border-bottom: 3px solid transparent; }
+.nav button:hover { color: #fff; }
+.nav button.active { color: #fff; border-bottom-color: #6fa3e0; }
+.pickers { margin-left: auto; display: flex; gap: 14px; }
+.pickers label { color: #c9d4e5; font-size: 12px; }
+.pickers select { margin-left: 6px; min-width: 150px; }
+main { padding: 18px 20px 40px; max-width: 1600px; margin: 0 auto; }
+.foot { text-align: center; color: var(--muted); font-size: 11px; padding: 10px 0 24px; }
+select, input { font: inherit; padding: 5px 7px; border: 1px solid #b9c2cf; border-radius: 3px; background: #fff; color: var(--text); }
+input.short { width: 70px; }
+.btn { display: inline-block; font: inherit; padding: 6px 14px; border: 1px solid #b9c2cf; background: #fff; border-radius: 3px; cursor: pointer; color: var(--text); }
+.btn:hover { background: #eef2f7; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #184e8b; }
+.btn.primary:disabled { background: #9db3cf; border-color: #9db3cf; cursor: not-allowed; }
+.btn.small { padding: 3px 10px; font-size: 12px; }
+.btn.danger { color: var(--neg); }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+.page-head h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); }
+.tabs button { background: none; border: 0; padding: 8px 14px; font: inherit; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+.tabs button.active { color: var(--navy); border-bottom-color: var(--accent); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.cards.inner { margin: 4px 0 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+.card .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+.card .val { font-size: 18px; font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.card .sub { font-size: 11px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; margin-bottom: 14px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.panel-head h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--navy); }
+.panel-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 14px; }
+.two .panel { margin-bottom: 0; }
+.note { color: var(--muted); font-size: 12px; margin: 4px 0 8px; }
+.notes { background: #fbfcfe; border: 1px solid var(--line); border-left: 3px solid var(--warn); padding: 8px 12px; margin-bottom: 14px; font-size: 12px; }
+.notes div + div { margin-top: 3px; }
+.tscroll { overflow: auto; border: 1px solid var(--line); }
+table.grid { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.grid th { position: sticky; top: 0; background: #eef1f6; text-align: left; font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; }
+.grid th.sorted { color: var(--accent); }
+.grid td { padding: 5px 8px; border-bottom: 1px solid #edf0f4; white-space: nowrap; }
+.grid tbody tr:nth-child(even) td { background: #fafbfd; }
+.grid tbody tr:hover td { background: #eef4fc; }
+.grid tr.click { cursor: pointer; }
+.grid tfoot td { font-weight: 600; background: #f3f5f8; border-top: 2px solid var(--line); position: sticky; bottom: 0; }
+.grid .num { text-align: right; }
+.grid td.empty { text-align: center; color: var(--muted); padding: 18px; white-space: normal; }
+td.calc { font-style: italic; color: #4b5a70; }
+td.hl { background: var(--hl) !important; }
+td.link { color: var(--accent); font-weight: 600; }
+.neg { color: var(--neg); }
+.pos { color: var(--pos); }
+.warn, td.warn { color: var(--warn); }
+.muted { color: var(--muted); font-weight: normal; }
+.small { font-size: 11px; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 3px; background: #e7ecf3; color: var(--muted); font-weight: normal; }
+.tag.warn { background: #fdf0d5; color: var(--warn); }
+.req { font-size: 10px; color: var(--neg); text-transform: uppercase; margin-left: 4px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .gl { stroke: #e6e9ef; }
+.chart .ax { font-size: 11px; fill: var(--muted); }
+.chart .s1 { fill: var(--s1); } .chart .s2 { fill: var(--s2); }
+.legend { display: flex; gap: 16px; font-size: 12px; color: var(--muted); margin: 4px 0 0 78px; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.legend i.s1 { background: var(--s1); } .legend i.s2 { background: var(--s2); }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+label.inline { flex-direction: row; align-items: center; gap: 6px; display: inline-flex; font-size: 12px; color: var(--muted); }
+label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.row3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 12px; }
+.joined { display: flex; gap: 6px; } .joined input { flex: 1; }
+.drop { display: block !important; border: 2px dashed #b9c2cf; border-radius: 4px; padding: 22px; text-align: center; cursor: pointer; color: var(--text) !important; font-size: 13px !important; }
+.drop.over { border-color: var(--accent); background: #eef4fc; }
+.drop input { display: none; }
+.grid.map select { min-width: 280px; }
+.grid.map tr.missing td { background: #fdecea !important; }
+.addfield { display: flex; gap: 8px; align-items: center; margin-top: 10px; flex-wrap: wrap; font-size: 12px; color: var(--muted); }
+.checks { font-size: 13px; margin-bottom: 10px; } .checks div { margin: 3px 0; }
+.actions { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
+.empty-state { text-align: center; padding: 60px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+.empty-state.small { padding: 30px; }
+.empty-state h2 { margin: 0 0 6px; font-weight: 600; }
+.chip { display: inline-flex; align-items: center; gap: 4px; background: #eef1f6; border-radius: 3px; padding: 2px 4px 2px 8px; margin: 2px; font-size: 12px; }
+.chip button { border: 0; background: none; cursor: pointer; color: var(--muted); font-size: 14px; line-height: 1; }
+.chip button:hover { color: var(--neg); }
+input.rename { width: 100%; max-width: 280px; }
+.toast { position: fixed; right: 20px; bottom: 20px; padding: 10px 16px; border-radius: 4px; color: #fff; background: var(--pos); box-shadow: 0 2px 8px rgba(0,0,0,.2); z-index: 50; }
+.toast.err { background: var(--neg); }
+@media (max-width: 900px) { .topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 8px; } .pickers { margin-left: 0; } .two { grid-template-columns: 1fr; } }
+.na { color: #8a94a3; font-style: normal; font-size: .92em; }
+.card .val .na { font-size: 16px; }
+.na-block { color: var(--muted); font-size: 12px; padding: 10px 2px; margin: 0; }
+.chart .s3 { fill: #5c9e6e; } .legend i.s3 { background: #5c9e6e; }
+.grid.types select { min-width: 170px; }
+.grid tr.inactive td { color: #9aa3b0; }
+.form label .tag { align-self: flex-start; }
+
+</style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Portfolio Monitor</div>
+    <nav class="nav">
+      <button type="button" data-view="dashboard">Dashboard</button>
+      <button type="button" data-view="all">All Clients</button>
+      <button type="button" data-view="import" class="active">Import</button>
+      <button type="button" data-view="settings">Settings</button>
+    </nav>
+    <div class="pickers">
+      <label>Client <select id="clientSel"><option value="">No clients yet</option></select></label>
+      <label>Statement <select id="snapSel"><option value="">No uploads</option></select></label>
+    </div>
+  </header>
+  <main id="main">
+      <div class="page-head"><div><h2>Import a portfolio</h2><div class="sub">The file is read in this browser only. Nothing is uploaded anywhere.</div></div></div>
+      <section class="panel form">
+        <div class="row3">
+          <label>Client<select id="impClient"><option value="">Add a client first</option></select></label>
+          <label>Or add a new client<span class="joined"><input id="newClient" placeholder="Bank name"><button type="button" class="btn" id="addClient">Add</button></span></label>
+          <label>Statement as-of date<input type="date" id="asOf" value="2026-12-21"></label>
+        </div>
+        <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv">
+          <span><b>Choose a file</b> or drag it here (Excel or CSV)</span></label>
+      </section>
+      <div id="mapArea"></div></main>
+  <footer class="foot">Client data stays in this browser. Nothing is uploaded. Export a backup from Settings regularly.</footer>
+
+  <!-- Excel reader/writer (runs locally in the browser) -->
+  <script src="./Portfolio Monitor_files/xlsx.full.min.js.download"></script>
+  <script>
+/* calc.js - bond math and portfolio analytics. No data leaves the browser. */
+const Calc = (() => {
+  const DAY = 86400000;
+  const CATEGORIES = ['Treasury', 'Agency', 'Municipal', 'Taxable Municipal', 'MBS', 'CMO', 'CMBS', 'SBA', 'CD', 'Corporate', 'Equity', 'Other'];
+  const POOLS = new Set(['MBS', 'CMO', 'CMBS', 'SBA']);
+  const DEFAULT_FREQ = { MBS: 12, CMO: 12, CMBS: 12, SBA: 12, CD: 12 };
+
+  function toDate(iso) {
+    if (!iso) return null;
+    const p = String(iso).split('-').map(Number);
+    if (p.length !== 3 || p.some(isNaN)) return null;
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  }
+  function iso(d) { return d ? d.toISOString().slice(0, 10) : null; }
+  function addMonths(d, n) {
+    const y = d.getUTCFullYear(), m = d.getUTCMonth() + n, day = d.getUTCDate();
+    const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(y, m, Math.min(day, last)));
+  }
+  function addDays(d, n) { return new Date(d.getTime() + n * DAY); }
+  const n = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+
+  // ---------- security type -> category ----------
+  const RULES = [
+    ['Equity', /common st|\bstock\b|equity|preferred/],
+    ['Taxable Municipal', /taxable (go|rev|muni)|\btaxgo\b|\btaxrev\b|^tax$|taxable municipal/],
+    ['SBA', /\bsba|small business|\bsbic\b/],
+    ['CMBS', /cmbs|\bdus\b|freddie k|fresb|project loan|multifamily/],
+    ['CMO', /\bcmo\b|remic|\bfhr|\bfnr|\bgnr|\bpac\d?\b|tranche|\bgnc\b|mthly-\d/],
+    ['MBS', /\bmbs\b|pass ?thru|passthrough|\barm\b|hybrid|\bfglm|\bfnma\s*#|\bfhlmc\s*(c\s*)?#|\bgnma\b|\bgnm2|\bumbs\b|freddie pc|\bfn(mv|mac?)\b|\bfhvr\b|mbs fixed/],
+    ['Treasury', /treas|\btrsy\b|\bustn?\b|us t\b|t-?bill|t-?note/],
+    ['CD', /\bcds?\b|certificate of deposit|credit union/],
+    ['Agency', /agen|\bfhlb|\bffcb|\bffcv|\bfhmc\b|farmer mac|\bfamca?\b|\btva\b|federal home|federal farm|fhlmc|fnma/],
+    ['Municipal', /muni|\bgo\b|\brev\b|\bgmgo\b|\bgmrev\b|school|county|city of|\bcnty\b/],
+    ['Corporate', /\bcorp(orate)?\b|\bbank note\b/]
+  ];
+  function guessCategory(text) {
+    const t = String(text || '').toLowerCase().trim(); if (!t) return null;
+    for (const [cat, re] of RULES) if (re.test(t)) return cat;
+    return null;
+  }
+  function typeKey(r) { return [r.secType, r.secSubType].filter(x => x != null && String(x).trim() !== '').join(' / ') || null; }
+  // Default category for a type key, guessing from the key text and then from the descriptions of its rows.
+  function guessTypeCategory(key, rows) {
+    if (key) {
+      const parts = key.split(' / ');
+      for (const p of parts.slice().reverse()) { const g = guessCategory(p); if (g) return g; }
+    }
+    const votes = {};
+    rows.forEach(r => { const g = guessCategory(r.description) || (r.state ? 'Municipal' : null); if (g) votes[g] = (votes[g] || 0) + 1; });
+    const best = Object.entries(votes).sort((a, b) => b[1] - a[1])[0];
+    return best ? best[0] : 'Other';
+  }
+
+  // ---------- schedules and yields ----------
+  function schedule(anchor, settle, stepMonths) {
+    const dates = [];
+    let k = 0, d = anchor;
+    while (d > settle && k < 1500) { dates.unshift(d); k++; d = addMonths(anchor, -stepMonths * k); }
+    return { prev: d, dates };
+  }
+  function priceFromYield(y, cpn, settle, red, redVal = 100, freq = 2) {
+    const { prev, dates } = schedule(red, settle, 12 / freq);
+    if (!dates.length) return null;
+    const E = (dates[0] - prev) / DAY;
+    const w = ((dates[0] - settle) / DAY) / E;
+    const c = cpn / freq, r = y / freq;
+    let pv = 0;
+    for (let k = 0; k < dates.length; k++) pv += c / Math.pow(1 + r, w + k);
+    pv += redVal / Math.pow(1 + r, w + dates.length - 1);
+    return pv - c * (1 - w);
+  }
+  function yieldFromPrice(price, cpn, settle, red, redVal = 100, freq = 2) {
+    if (!(price > 0) || !red || red <= settle) return null;
+    const f = y => priceFromYield(y, cpn || 0, settle, red, redVal, freq);
+    let lo = -0.09, hi = 1.0;
+    const pLo = f(lo), pHi = f(hi);
+    if (pLo == null || price > pLo || price < pHi) return null;
+    for (let i = 0; i < 200 && hi - lo > 1e-10; i++) { const mid = (lo + hi) / 2; if (f(mid) > price) lo = mid; else hi = mid; }
+    return ((lo + hi) / 2) * 100;
+  }
+  function yieldToWorst(bookPrice, cpn, settle, maturity, callDate, callPrice = 100, freq = 2) {
+    const out = [];
+    const ytm = yieldFromPrice(bookPrice, cpn, settle, maturity, 100, freq);
+    if (ytm != null) out.push(ytm);
+    if (callDate && callDate > settle && callDate < maturity) { const ytc = yieldFromPrice(bookPrice, cpn, settle, callDate, callPrice || 100, freq); if (ytc != null) out.push(ytc); }
+    return out.length ? Math.min(...out) : null;
+  }
+
+  // ---------- enrich one holding ----------
+  // ctx: { typeMap: {key:{cat,freq}}, taxRate: 21 }
+  function enrich(raw, asOfIso, ctx = {}) {
+    const r = Object.assign({}, raw);
+    const settle = toDate(asOfIso), tm = ctx.typeMap || {}, taxRate = ctx.taxRate != null ? ctx.taxRate : 21;
+    r._flags = {};
+    if (r._cusipRebuilt) r._flags.cusip = 'Rebuilt from a number Excel created. Verify.';
+    ['par', 'origFace', 'bookValue', 'bookPrice', 'marketValue', 'marketPrice', 'coupon', 'bookYield', 'wal', 'duration', 'cpr', 'callPrice'].forEach(k => r[k] = n(r[k]));
+    if (r.par == null && r.origFace != null) { r.par = r.origFace; r._flags.par = 'Current par not in file; used original face'; }
+    if (r.bookPrice == null && r.bookValue != null && r.par) { r.bookPrice = r.bookValue / r.par * 100; r._flags.bookPrice = 'Calculated: Book Value / Par x 100'; }
+    if (r.bookValue == null && r.bookPrice != null && r.par != null) { r.bookValue = r.par * r.bookPrice / 100; r._flags.bookValue = 'Calculated: Par x Book Price / 100'; }
+    if (r.marketPrice == null && r.marketValue != null && r.par) { r.marketPrice = r.marketValue / r.par * 100; r._flags.marketPrice = 'Calculated: Market Value / Par x 100'; }
+    if (r.marketValue == null && r.marketPrice != null && r.par != null) { r.marketValue = r.par * r.marketPrice / 100; r._flags.marketValue = 'Calculated: Par x Market Price / 100'; }
+    // Category and pay frequency
+    r.typeKey = typeKey(r);
+    const t = r.typeKey ? tm[r.typeKey] : null;
+    r.category = (t && t.cat) || (r.typeKey ? guessTypeCategory(r.typeKey, [r]) : (guessCategory(r.description) || (r.state ? 'Municipal' : 'Other')));
+    if (!t || !t.cat || t.guessed) r._flags.category = 'Guessed from the file. Confirm it on the Import screen or in Settings.';
+    r.factor = (r.origFace && r.par != null) ? r.par / r.origFace : null;
+    r.pool = POOLS.has(r.category) || (r.category === 'Other' && r.factor != null && r.factor < 0.9999);
+    r.freq = n(r.payFreq) || (t && t.freq) || DEFAULT_FREQ[r.category] || 2;
+    if (!r.payFreq) r._flags.freq = (t && t.freq) ? 'Set by security type' : 'Not in file; default for ' + r.category;
+    // Prepayment speed: convert PSA to CPR for seasoned pools (100 PSA = 6 CPR)
+    if (r.cpr != null && r.speedType === 'PSA') { r.cpr = r.cpr * 0.06; r._flags.cpr = 'Converted from PSA (100 PSA = 6 CPR)'; }
+    // Tax status
+    if (!r.taxStatus) {
+      if (r.category === 'Municipal') { r.taxStatus = 'Tax-Exempt'; r._flags.taxStatus = 'Assumed from security type'; }
+      else if (r.category !== 'Other' && r.category !== 'Equity') { r.taxStatus = 'Taxable'; r._flags.taxStatus = 'Assumed from security type'; }
+    }
+    // Dates and status
+    const mat = toDate(r.maturity), call = toDate(r.callDate);
+    r.matured = !!(mat && settle && mat <= settle);
+    r.paidOff = r.par === 0;
+    r.inactive = r.matured || r.paidOff;
+    // Book yield
+    if (r.bookYield == null && r.bookPrice != null && mat && settle && !r.inactive) {
+      const y = yieldToWorst(r.bookPrice, r.coupon || 0, settle, mat, call, r.callPrice, r.pool ? 12 : r.freq);
+      if (y != null) { r.bookYield = y; r._flags.bookYield = 'Estimated from book price (yield to worst)'; }
+    }
+    r.tey = r.bookYield == null ? null : (r.taxStatus === 'Tax-Exempt' ? r.bookYield / (1 - taxRate / 100) : r.taxStatus === 'Taxable' ? r.bookYield : null);
+    r.gainLoss = (r.marketValue != null && r.bookValue != null) ? r.marketValue - r.bookValue : null;
+    r.yearsToMat = (mat && settle && !r.inactive) ? (mat - settle) / DAY / 365.25 : null;
+    // Calls
+    const ct = String(r.callType || '').toLowerCase();
+    r.prerefunded = /pre ?re/.test(ct);
+    r.callable = !!(call && mat && call < mat && !r.inactive);
+    r.callableNow = r.callable && call <= settle;
+    const cp = r.callPrice || 100;
+    r.likelyCall = r.callable && (r.prerefunded || (r.marketPrice != null && r.marketPrice > cp));
+    r.floating = ['Floating', 'Adjustable'].includes(r.couponType);
+    // Effective redemption (call-adjusted) for bullets
+    let eff = mat;
+    if (r.likelyCall && !r.pool) {
+      if (call > settle) eff = call;
+      else { const s = schedule(mat, settle, 12 / r.freq).dates; eff = s.length ? s[0] : mat; }
+    }
+    r.effDate = iso(eff);
+    // Projected cash flows (full life) and average life
+    r.flows = (settle && !r.inactive) ? project(r, settle, true) : [];
+    if (r.pool) {
+      const tot = r.flows.reduce((a, f) => a + f.principal, 0);
+      r.projWal = tot > 0 ? r.flows.reduce((a, f) => a + f.principal * (f.date - settle) / DAY / 365.25, 0) / tot : null;
+    }
+    r.avgLife = r.wal != null ? r.wal : (r.pool ? r.projWal : (eff && settle && !r.inactive ? (eff - settle) / DAY / 365.25 : null));
+    if (r.wal == null && r.avgLife != null) r._flags.avgLife = r.pool ? 'Projected from coupon, remaining term and prepay speed' : 'Years to maturity (or likely call)';
+    r.ladderYear = r.inactive ? null : (r.pool ? (r.avgLife != null ? String(new Date(settle.getTime() + r.avgLife * 365.25 * DAY).getUTCFullYear()) : (r.maturity || '').slice(0, 4) || null) : (r.effDate || '').slice(0, 4) || null);
+    return r;
+  }
+
+  // Full-life projected cash flows for one holding. Pools amortize (level payment) with prepayments at the file's speed.
+  function project(r, settle, assumeCalls) {
+    const mat = toDate(r.maturity);
+    if (!mat || mat <= settle || !(r.par > 0)) return [];
+    const cpn = r.coupon, out = [];
+    if (r.pool) {
+      const step = 12 / r.freq;
+      const dates = schedule(mat, settle, step).dates;
+      let bal = r.par;
+      const rate = (cpn || 0) / 100 / r.freq;
+      const smm = r.cpr != null && r.cpr > 0 ? 1 - Math.pow(1 - Math.min(r.cpr, 99) / 100, 1 / r.freq) : 0;
+      dates.forEach((d, i) => {
+        if (bal <= 0.005) return;
+        const left = dates.length - i;
+        const interest = cpn == null ? null : bal * rate;
+        const pmt = rate > 0 ? bal * rate / (1 - Math.pow(1 + rate, -left)) : bal / left;
+        let sched = Math.min(bal, pmt - (rate > 0 ? bal * rate : 0));
+        if (i === dates.length - 1) sched = bal;
+        const prepay = (bal - sched) * smm;
+        const prin = sched + prepay;
+        bal -= prin;
+        out.push({ date: d, interest, principal: prin });
+      });
+      return out;
+    }
+    const red = assumeCalls && r.likelyCall ? toDate(r.effDate) : mat;
+    const c = cpn == null ? null : r.par * cpn / 100 / r.freq;
+    schedule(mat, settle, 12 / r.freq).dates.forEach(d => { if (d <= red) out.push({ date: d, interest: c, principal: 0 }); });
+    if (out.length && +out[out.length - 1].date === +red) out[out.length - 1].principal = r.par; else out.push({ date: red, interest: 0, principal: r.par });
+    return out;
+  }
+
+  // ---------- aggregates (null = no data -> shows N/A) ----------
+  function sum(rows, key) { let s = 0, any = false; rows.forEach(r => { const v = r[key]; if (v != null && isFinite(v)) { s += v; any = true; } }); return any ? s : null; }
+  function wavg(rows, valKey, wtKey) {
+    let s = 0, w = 0;
+    rows.forEach(r => { const v = r[valKey], wt = typeof wtKey === 'function' ? wtKey(r) : r[wtKey]; if (v != null && wt != null && isFinite(v) && isFinite(wt) && wt > 0) { s += v * wt; w += wt; } });
+    return w ? s / w : null;
+  }
+  const bvW = r => r.bookValue != null ? r.bookValue : r.par;
+  const mvW = r => r.marketValue != null ? r.marketValue : r.par;
+  function wBookYield(rows) { return wavg(rows, 'bookYield', bvW); }
+
+  function summary(rows) {
+    const bv = sum(rows, 'bookValue'), mv = sum(rows, 'marketValue'), gl = sum(rows, 'gainLoss');
+    const glBase = sum(rows.filter(r => r.gainLoss != null), 'bookValue');
+    return {
+      count: rows.length,
+      origFace: rows.some(r => r.origFace != null) ? sum(rows, 'origFace') : null,
+      par: sum(rows, 'par'), bookValue: bv, marketValue: mv, gainLoss: gl,
+      gainLossPct: gl != null && glBase ? gl / glBase * 100 : null,
+      bookYield: wBookYield(rows), tey: wavg(rows, 'tey', bvW),
+      bookPrice: wavg(rows, 'bookPrice', 'par'), marketPrice: wavg(rows, 'marketPrice', 'par'),
+      coupon: wavg(rows, 'coupon', 'par'), yearsToMat: wavg(rows, 'yearsToMat', 'par'),
+      avgLife: wavg(rows, 'avgLife', 'par'), duration: wavg(rows, 'duration', mvW),
+      durationCover: rows.filter(r => r.duration != null).length,
+      calcYieldCount: rows.filter(r => r._flags.bookYield).length,
+      calcPriceCount: rows.filter(r => r._flags.bookPrice).length,
+      poolCount: rows.filter(r => r.pool).length,
+      poolNoCpr: rows.filter(r => r.pool && r.cpr == null).length,
+      floatCount: rows.filter(r => r.floating || r.couponType === 'Step').length,
+      noYieldCount: rows.filter(r => r.bookYield == null).length,
+      noCouponCount: rows.filter(r => r.coupon == null).length,
+      callableCount: rows.filter(r => r.callable).length,
+      guessedCat: rows.filter(r => r._flags.category).length,
+      exemptPct: (() => { const b = sum(rows, 'bookValue'), e = sum(rows.filter(r => r.taxStatus === 'Tax-Exempt'), 'bookValue'); return b && rows.some(r => r.taxStatus) ? (e || 0) / b * 100 : null; })()
+    };
+  }
+
+  function groupBy(rows, key, blank = 'N/A') {
+    const m = new Map();
+    rows.forEach(r => { const k = (r[key] == null || r[key] === '') ? blank : String(r[key]).trim(); if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
+    return [...m.entries()].map(([k, list]) => Object.assign({ group: k }, summary(list))).sort((a, b) => (b.par || 0) - (a.par || 0));
+  }
+  const hasField = (rows, key) => rows.some(r => r[key] != null && r[key] !== '');
+
+  function events(rows, asOfIso, days) {
+    const settle = toDate(asOfIso), end = addDays(settle, days), out = [];
+    rows.forEach(r => {
+      const mat = toDate(r.maturity), call = toDate(r.callDate);
+      if (mat && mat > settle && mat <= end) out.push({ r, type: 'Maturity', date: r.maturity, rollOff: true });
+      else if (r.callable) {
+        const tag = r.prerefunded ? 'Pre-refunded call' : null;
+        if (r.callableNow) out.push({ r, type: tag || (r.likelyCall ? 'Callable now - likely' : 'Callable now'), date: r.likelyCall && r.effDate ? r.effDate : r.callDate, rollOff: r.likelyCall && !r.pool && toDate(r.effDate) <= end });
+        else if (call > settle && call <= end) out.push({ r, type: tag || (r.likelyCall ? 'Call - likely' : 'Call - possible'), date: r.callDate, rollOff: r.likelyCall && !r.pool });
+      }
+    });
+    return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  }
+
+  // Projected pool principal (pay-downs) inside the window
+  function poolPaydowns(rows, asOfIso, days, skip) {
+    const settle = toDate(asOfIso), end = addDays(settle, days);
+    const pools = rows.filter(r => r.pool && !(skip && skip.has(r)));
+    if (!rows.some(r => r.pool)) return null;
+    let s = 0; pools.forEach(r => r.flows.forEach(f => { if (f.date > settle && f.date <= end) s += f.principal; }));
+    return s;
+  }
+
+  function yieldImpact(rows, asOfIso, days) {
+    const ev = events(rows, asOfIso, days).filter(e => e.rollOff);
+    const ids = new Set(ev.map(e => e.r));
+    const off = rows.filter(r => ids.has(r)), stay = rows.filter(r => !ids.has(r));
+    const cur = wBookYield(rows), rem = wBookYield(stay);
+    return {
+      current: cur, rollOffPar: off.length ? sum(off, 'par') : 0, rollOffYield: wBookYield(off), rollOffCount: off.length,
+      remaining: rem, changeBp: (cur != null && rem != null && off.length) ? (rem - cur) * 100 : (off.length ? null : 0),
+      paydowns: poolPaydowns(rows, asOfIso, days, ids)
+    };
+  }
+
+  function cashFlows(rows, asOfIso, months = 24, assumeCalls = true) {
+    const settle = toDate(asOfIso);
+    const nd = addDays(settle, 1);
+    const start = new Date(Date.UTC(nd.getUTCFullYear(), nd.getUTCMonth(), 1));
+    const end = addMonths(start, months);
+    const buckets = [];
+    for (let i = 0; i < months; i++) { const d = addMonths(start, i); buckets.push({ key: iso(d).slice(0, 7), interest: 0, principal: 0, poolPrincipal: 0 }); }
+    const idx = new Map(buckets.map((b, i) => [b.key, i]));
+    let interestKnown = false;
+    rows.forEach(r => {
+      if (r.inactive) return;
+      const flows = assumeCalls || r.pool ? r.flows : project(r, settle, false);
+      flows.forEach(f => {
+        if (f.date >= end) return;
+        const i = idx.get(iso(f.date).slice(0, 7)); if (i == null) return;
+        if (f.interest != null) { buckets[i].interest += f.interest; interestKnown = true; }
+        buckets[i].principal += f.principal;
+        if (r.pool) buckets[i].poolPrincipal += f.principal;
+      });
+    });
+    let cum = 0;
+    buckets.forEach(b => { if (!interestKnown) b.interest = null; b.total = (b.interest || 0) + b.principal; cum += b.total; b.cumulative = cum; });
+    return buckets;
+  }
+
+  function ladder(rows) {
+    const live = rows.filter(r => !r.inactive), m = new Map();
+    live.forEach(r => {
+      if (!r.ladderYear) return;
+      if (!m.has(r.ladderYear)) m.set(r.ladderYear, []);
+      m.get(r.ladderYear).push(r);
+    });
+    const total = sum(live, 'par');
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([y, list]) => ({
+      year: y, count: list.length, par: sum(list, 'par'), pct: total ? sum(list, 'par') / total * 100 : null,
+      bulletPar: list.some(r => !r.pool) ? sum(list.filter(r => !r.pool), 'par') : 0,
+      poolPar: list.some(r => r.pool) ? sum(list.filter(r => r.pool), 'par') : 0,
+      bookYield: wBookYield(list)
+    }));
+  }
+
+  function byCusip(rows) {
+    const m = new Map();
+    rows.forEach(r => { const k = String(r.cusip || '').toUpperCase(); if (!k) return; if (!m.has(k)) m.set(k, { cusip: k, description: r.description, list: [] }); m.get(k).list.push(r); });
+    m.forEach(v => { v.par = sum(v.list, 'par'); v.bookValue = sum(v.list, 'bookValue'); v.bookYield = wBookYield(v.list); v.maturity = v.list[0].maturity; v.pool = v.list[0].pool; });
+    return m;
+  }
+  function compare(prevRows, curRows) {
+    const a = byCusip(prevRows), b = byCusip(curRows), out = [];
+    b.forEach((v, k) => {
+      if (!a.has(k)) out.push({ change: 'Added', cusip: k, description: v.description, maturity: v.maturity, prevPar: null, par: v.par, parChg: v.par, prevYield: null, bookYield: v.bookYield, yieldChgBp: null });
+      else {
+        const p = a.get(k), dp = (v.par || 0) - (p.par || 0), dy = (v.bookYield != null && p.bookYield != null) ? (v.bookYield - p.bookYield) * 100 : null;
+        if (Math.abs(dp) > 0.005 || (dy != null && Math.abs(dy) >= 0.5))
+          out.push({ change: dp < 0 ? (v.pool ? 'Pay-down' : 'Par decreased') : dp > 0 ? 'Par increased' : 'Yield changed', cusip: k, description: v.description, maturity: v.maturity, prevPar: p.par, par: v.par, parChg: dp, prevYield: p.bookYield, bookYield: v.bookYield, yieldChgBp: dy });
+      }
+    });
+    a.forEach((p, k) => { if (!b.has(k)) out.push({ change: 'Removed', cusip: k, description: p.description, maturity: p.maturity, prevPar: p.par, par: null, parChg: p.par != null ? -p.par : null, prevYield: p.bookYield, bookYield: null, yieldChgBp: null }); });
+    const order = { 'Added': 0, 'Removed': 1, 'Par decreased': 2, 'Par increased': 3, 'Pay-down': 4, 'Yield changed': 5 };
+    return out.sort((x, y) => order[x.change] - order[y.change] || Math.abs(y.parChg || 0) - Math.abs(x.parChg || 0));
+  }
+
+  return { CATEGORIES, toDate, iso, addDays, addMonths, yieldFromPrice, priceFromYield, yieldToWorst, enrich, project, summary, groupBy, hasField, events, yieldImpact, cashFlows, ladder, compare, wBookYield, sum, guessTypeCategory, typeKey };
+})();
+if (typeof module !== 'undefined') module.exports = Calc;
+
+</script>
+  <script>
+/* store.js - saves everything in this browser (IndexedDB). Nothing is sent anywhere. */
+const Store = (() => {
+  let db;
+  function open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('portfolio-monitor', 1);
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        d.createObjectStore('clients', { keyPath: 'id' });
+        d.createObjectStore('snapshots', { keyPath: 'id' }).createIndex('clientId', 'clientId');
+        d.createObjectStore('settings', { keyPath: 'key' });
+      };
+      req.onsuccess = () => { db = req.result; resolve(); };
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function run(storeName, mode, fn) {
+    return new Promise((resolve, reject) => {
+      const t = db.transaction(storeName, mode);
+      const req = fn(t.objectStore(storeName));
+      t.oncomplete = () => resolve(req && 'result' in req ? req.result : undefined);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || new Error('Save failed (storage may be full).'));
+    });
+  }
+  const getAll = s => run(s, 'readonly', st => st.getAll());
+  const get = (s, k) => run(s, 'readonly', st => st.get(k));
+  const put = (s, v) => run(s, 'readwrite', st => st.put(v));
+  const del = (s, k) => run(s, 'readwrite', st => st.delete(k));
+  const clear = s => run(s, 'readwrite', st => st.clear());
+  async function getSetting(key, fallback) { const r = await get('settings', key); return r ? r.value : fallback; }
+  const setSetting = (key, value) => put('settings', { key, value });
+
+  async function exportAll() {
+    return { app: 'portfolio-monitor', version: 1, exportedAt: new Date().toISOString(),
+      clients: await getAll('clients'), snapshots: await getAll('snapshots'), settings: await getAll('settings') };
+  }
+  async function importAll(data, replace) {
+    if (!data || data.app !== 'portfolio-monitor') throw new Error('This is not a Portfolio Monitor backup file.');
+    if (replace) { await clear('clients'); await clear('snapshots'); await clear('settings'); }
+    for (const c of data.clients || []) await put('clients', c);
+    for (const s of data.snapshots || []) await put('snapshots', s);
+    for (const s of data.settings || []) await put('settings', s);
+  }
+  return { open, getAll, get, put, del, clear, getSetting, setSetting, exportAll, importAll };
+})();
+
+</script>
+  <script>
+/* importer.js - reads Excel/CSV files and maps their columns to standard fields. */
+const Importer = (() => {
+  // Standard fields. "syn" = headings recognized automatically, in order of preference.
+  // To teach the site a new heading, add it to the syn list for that field.
+  const BASE_FIELDS = [
+    { key: 'cusip', label: 'CUSIP', type: 'text', required: true, syn: ['cusip', 'cusip number', 'cusip no', 'identifier', 'security id', 'sec id', 'id cusip', 'cusip id', 'security identifier'] },
+    { key: 'description', label: 'Description', type: 'text', exclude: ['type', 'class', 'client', 'account', 'state', 'broker', 'code'], syn: ['description', 'security description', 'short desc', 'desc', 'security name', 'issuer name', 'issuer', 'issue description', 'name'] },
+    { key: 'secType', label: 'Sector / Type', type: 'text', syn: ['sector', 'sgrp', 'reporting group', 'security type', 'sec type', 'security group', 'group', 'asset class', 'asset type', 'category', 'major code', 'type'] },
+    { key: 'secSubType', label: 'Sub-Type', type: 'text', syn: ['subsector', 'sub sector', 'styp', 'sub type', 'subtype', 'security subtype', 'market sector'] },
+    { key: 'origFace', label: 'Original Face', type: 'number', syn: ['original face', 'original face value', 'orig face', 'orig face value', 'original par', 'orig par', 'par at purchase', 'original amount', 'face', 'face amount'] },
+    { key: 'par', label: 'Current Par', type: 'number', required: true, exclude: ['orig', 'original', 'price', 'call', 'sold', 'pledged', 'prev'], syn: ['current par', 'current face', 'current face value', 'par value', 'par val', 'current par value', 'curr face', 'curr par', 'par', 'par amount', 'current balance', 'quantity'] },
+    { key: 'bookPrice', label: 'Book Price', type: 'number', syn: ['book price', 'bk price', 'amortized cost price', 'amortized price', 'book px', 'amort price'] },
+    { key: 'bookValue', label: 'Book Value', type: 'number', exclude: ['price', 'yield', 'market', 'pledged', 'sold', 'prev'], syn: ['book value', 'book val', 'amortized cost', 'amortized book value', 'carrying value', 'adjusted cost', 'book'] },
+    { key: 'bookYield', label: 'Book Yield', type: 'number', pct: true, exclude: ['market', 'tax', 'te ', 'projected', 'cpr', 'mo ', '-'], syn: ['book yield', 'bk yld', 'bond acct book yield', 'yield at book', 'book yld', 'yield at cost', 'yield on cost', 'purchase yield', 'acquisition yield', 'book ytm', 'yield'] },
+    { key: 'marketValue', label: 'Market Value', type: 'number', exclude: ['book', 'cost', 'par', 'price', 'pledged', 'shift', '-', '+'], syn: ['market value', 'fair value', 'market val', 'mkt value', 'mkt val', 'current market value', 'mv'] },
+    { key: 'marketPrice', label: 'Market Price', type: 'number', exclude: ['book', 'cost', 'purchase', 'pur ', 'orig', 'amort', 'call', 'put', 'transfer', 'shift', '-', '+'], syn: ['market price', 'fair value price', 'mkt price', 'mkt px', 'current price', 'price'] },
+    { key: 'coupon', label: 'Coupon', type: 'number', pct: true, exclude: ['date', 'freq', 'type', 'step', 'first'], syn: ['coupon', 'cpn', 'coupon rate', 'rate', 'interest rate'] },
+    { key: 'couponType', label: 'Coupon Type', type: 'text', syn: ['coupon type', 'fixed/var', 'fixed var', 'fixed/variable', 'rate type', 'fixed/float'] },
+    { key: 'payFreq', label: 'Pay Frequency', type: 'text', syn: ['pay frequency', 'pay freq', 'payment frequency', 'coupon frequency', 'pmt freq', 'frequency'] },
+    { key: 'maturity', label: 'Maturity Date', type: 'date', required: true, exclude: ['yield', 'ytm', 'years', 'price', 'value'], syn: ['maturity date', 'maturity', 'mat date', 'mat dt', 'final maturity', 'maturity dt', 'stated maturity'] },
+    { key: 'callDate', label: 'Call Date', type: 'date', exclude: ['price', 'yield', 'ytc', 'type', 'code', 'freq', 'feature', 'flag'], syn: ['next call date', 'call date', 'next call', 'est rdmpt dt', 'call dt', 'next call dt', 'first call date', 'redemption date'] },
+    { key: 'callPrice', label: 'Call Price', type: 'number', zeroIsBlank: true, syn: ['next call price', 'call price', 'call px'] },
+    { key: 'callType', label: 'Call Type', type: 'text', syn: ['call type', 'call frequency', 'call feature', 'call freq', 'rdmpt cd', 'redemption code', 'call code'] },
+    { key: 'wal', label: 'Avg Life (WAL)', type: 'number', zeroIsBlank: true, syn: ['wal', 'current 0bp shift wal', 'average life', 'avg life', 'weighted average life'] },
+    { key: 'duration', label: 'Duration', type: 'number', zeroIsBlank: true, syn: ['effective duration', 'effective dur', 'eff dur', 'duration', 'modified duration', 'mod dur', 'pricing duration'] },
+    { key: 'cpr', label: 'Prepay Speed (3-mo)', type: 'number', syn: ['3 mo cpr', '3m cpr', '3mth cpr', '3mo psa/cpr', '3 month cpr', '3mo cpr', '1 mo cpr', '1mth cpr', '1mo psa/cpr', 'cpr', 'life cpr'] },
+    { key: 'speedType', label: 'Speed Type (CPR/PSA)', type: 'text', syn: ['hist speed type', 'speed type', 'spd type'] },
+    { key: 'taxStatus', label: 'Tax Status', type: 'text', syn: ['fed tax', 'tax status', 'federal tax', 'taxable', 'muni tax status', 'tax exempt'] },
+    { key: 'state', label: 'State', type: 'text', exclude: ['statement', 'tax'], syn: ['state', 'st', 'issuer state', 'state code'] },
+    { key: 'intent', label: 'Intent / FASB', type: 'text', syn: ['intent', 'asc 320', 'fasb', 'fasb 115', 'fasb class', 'fasb classification', 'classification', 'afs/htm', 'afs htm', 'designation'] },
+    { key: 'moody', label: "Moody's", type: 'text', syn: ['moodys', 'moody', 'moody rating', 'moody s', 'moody s rating', 'moodys rating'] },
+    { key: 'sp', label: 'S&P', type: 'text', syn: ['s p', 's p rating', 'sp rating', 'standard poors'] },
+    { key: 'stmtDate', label: 'Statement Date', type: 'date', syn: ['actng date', 'accounting date', 'as of date', 'asof date', 'statement date', 'report date', 'rpt date', 'batch date', 'period end'] }
+  ];
+
+  let customFields = [];
+  function setCustomFields(list) { customFields = list || []; }
+  function fields() { return BASE_FIELDS.concat(customFields.map(c => ({ key: c.key, label: c.label, type: c.type, custom: true, syn: [c.label.toLowerCase()].concat(c.syn || []) }))); }
+
+  const norm = s => String(s == null ? '' : s).toLowerCase().replace(/[^a-z0-9%/+\-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  const isText = v => typeof v === 'string' && v.trim() !== '';
+
+  // ---------- file reading ----------
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+
+  // Returns { sheets: { name: rows[][] }, merges: { name: [...] } }
+  async function readFile(file) {
+    const name = file.name.toLowerCase();
+    if (name.endsWith('.csv')) {
+      // CSVs are read as plain text so CUSIPs like 912828E45 are never turned into numbers.
+      return { sheets: { [file.name]: parseCSV(await file.text()) }, merges: {} };
+    }
+    if (typeof XLSX === 'undefined') throw new Error('The Excel reader did not load. Check your internet connection and refresh the page (CSV files still work offline).');
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+    const sheets = {}, merges = {};
+    wb.SheetNames.forEach(n => {
+      sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null, blankrows: false });
+      merges[n] = wb.Sheets[n]['!merges'] || [];
+    });
+    return { sheets, merges };
+  }
+
+  // Pull the statement date out of a file name: 11_30_2026, 11.30.26, 11302026, 2026-11-30, 2026_Nov
+  function dateFromFileName(fn) {
+    const s = String(fn || '');
+    const pad = n => String(n).padStart(2, '0');
+    let m = s.match(/(20\d{2})[-_. ](\d{1,2})[-_. ](\d{1,2})/);
+    if (m) return valid(+m[1], +m[2], +m[3]);
+    m = s.match(/(\d{1,2})[-_. ](\d{1,2})[-_. ](\d{2,4})/);
+    if (m) { let y = +m[3]; if (y < 100) y += 2000; return valid(y, +m[1], +m[2]); }
+    m = s.match(/(?:^|\D)(\d{2})(\d{2})(20\d{2})(?:\D|$)/);
+    if (m) return valid(+m[3], +m[1], +m[2]);
+    const mons = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+    m = s.toLowerCase().match(/(20\d{2})[-_. ]?([a-z]{3})|([a-z]{3})[a-z]*[-_. ]?(20\d{2})/);
+    if (m) { const y = +(m[1] || m[4]), mi = mons.indexOf(m[2] || m[3]); if (mi >= 0) { const last = new Date(Date.UTC(y, mi + 1, 0)).getUTCDate(); return `${y}-${pad(mi + 1)}-${pad(last)}`; } }
+    return null;
+    function valid(y, mo, d) { return (mo >= 1 && mo <= 12 && d >= 1 && d <= 31) ? `${y}-${pad(mo)}-${pad(d)}` : null; }
+  }
+
+  // ---------- header detection and mapping ----------
+  function exactIdx(headers, syn, used) { const t = norm(syn); return headers.findIndex((h, i) => !used.has(i) && norm(h) === t); }
+  function containsOk(h, f) {
+    const n = norm(h); if (!n) return false;
+    if ((f.exclude || []).some(x => n.includes(x.trim()) || (x.endsWith(' ') && n.startsWith(x.trim())))) return false;
+    return f.syn.some(s => { const t = norm(s); return (t.includes(' ') || t.length >= 6) && n.includes(t); });
+  }
+  function anyMatch(h) { return fields().some(f => f.syn.some(s => norm(s) === norm(h))); }
+  function detectHeaderRow(rows) {
+    let best = 0, bestScore = -1;
+    for (let i = 0; i < Math.min(rows.length, 30); i++) {
+      const score = (rows[i] || []).filter(c => isText(c) && anyMatch(c)).length;
+      if (score > bestScore) { bestScore = score; best = i; }
+    }
+    return { index: best, score: bestScore };
+  }
+  // Builds column names. If the row above holds group labels (e.g. "Book" over "Price" and "Value"), they are combined.
+  function headersOf(rows, hIdx, merges) {
+    const r = rows[hIdx] || [];
+    const width = Math.max(r.length, ...rows.slice(hIdx, hIdx + 50).map(x => (x || []).length));
+    const above = hIdx > 0 ? (rows[hIdx - 1] || []) : [];
+    const filledAbove = above.filter(isText).length, filledHdr = r.filter(isText).length;
+    const group = new Array(width).fill('');
+    if (filledAbove >= 2 && filledAbove < filledHdr) {
+      for (let i = 0; i < width; i++) if (isText(above[i])) group[i] = above[i].replace(/\s+/g, ' ').trim();
+      (merges || []).forEach(m => {
+        if (m.s.r !== hIdx - 1 || m.e.c - m.s.c + 1 > width * 0.6) return;
+        const label = isText(above[m.s.c]) ? above[m.s.c].replace(/\s+/g, ' ').trim() : '';
+        for (let c = m.s.c; c <= m.e.c; c++) group[c] = label;
+      });
+    }
+    const out = [];
+    for (let i = 0; i < width; i++) {
+      const sub = r[i] == null || String(r[i]).trim() === '' ? '' : String(r[i]).replace(/\s+/g, ' ').trim();
+      const g = group[i];
+      let h = g && sub ? (sub.toLowerCase().startsWith(g.toLowerCase()) ? sub : g + ' ' + sub) : (sub || g);
+      out.push(h || 'Column ' + colLetter(i));
+    }
+    // make duplicates unique
+    const seen = {};
+    return out.map(h => { const k = h.toLowerCase(); seen[k] = (seen[k] || 0) + 1; return seen[k] > 1 ? `${h} (${seen[k]})` : h; });
+  }
+  function colLetter(i) { let s = ''; i++; while (i > 0) { const m = (i - 1) % 26; s = String.fromCharCode(65 + m) + s; i = Math.floor((i - 1) / 26); } return s; }
+
+  // savedMap: { fieldKey: headerText } remembered for this client ('' = user chose "not in file")
+  function autoMap(headers, savedMap) {
+    const map = {}, used = new Set(), fl = fields();
+    if (savedMap) fl.forEach(f => {
+      if (!(f.key in savedMap)) return;
+      const h = savedMap[f.key];
+      if (h === '') { map[f.key] = -1; return; }
+      const i = headers.indexOf(h); if (i >= 0 && !used.has(i)) { map[f.key] = i; used.add(i); }
+    });
+    fl.forEach(f => { if (map[f.key] !== undefined) return; for (const s of f.syn) { const i = exactIdx(headers, s, used); if (i >= 0) { map[f.key] = i; used.add(i); break; } } });
+    fl.forEach(f => { if (map[f.key] !== undefined) return; const i = headers.findIndex((h, idx) => !used.has(idx) && containsOk(h, f)); if (i >= 0) { map[f.key] = i; used.add(i); } });
+    fl.forEach(f => { if (map[f.key] === undefined) map[f.key] = -1; });
+    return map;
+  }
+
+  // ---------- value parsing ----------
+  function toNumber(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (v instanceof Date) return null;
+    let s = String(v).trim(); if (!s || s === '-' || /^n\/?a$/i.test(s)) return null;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    s = s.replace(/[$,%\s]/g, '');
+    if (s.endsWith('-')) { neg = true; s = s.slice(0, -1); }
+    if (!/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s)) return null;
+    const x = parseFloat(s);
+    return isNaN(x) ? null : (neg ? -x : x);
+  }
+  const pad = n => String(n).padStart(2, '0');
+  function okDate(y, m, d) { return y >= 1950 && y <= 2150 && m >= 1 && m <= 12 && d >= 1 && d <= 31 ? `${y}-${pad(m)}-${pad(d)}` : null; }
+  function toIsoDate(v) {
+    if (v == null || v === '') return null;
+    if (v instanceof Date && !isNaN(v)) { const d = new Date(v.getTime() + 12 * 3600000); return okDate(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+    if (typeof v === 'number') {
+      if (v > 19500101 && v < 21501231) { const s = String(Math.round(v)); return okDate(+s.slice(0, 4), +s.slice(4, 6), +s.slice(6, 8)); }
+      if (v > 20000 && v < 90000) { const d = new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000); return d.toISOString().slice(0, 10); }
+      return null;
+    }
+    const s = String(v).trim();
+    if (!s || /^0+$/.test(s) || /^0+[-/]0+[-/]0+$/.test(s)) return null;
+    let m = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/); if (m) return okDate(+m[1], +m[2], +m[3]);
+    m = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{2,4})$/); if (m) { let y = +m[3]; if (y < 100) y += 2000; return okDate(y, +m[1], +m[2]); }
+    m = s.match(/^(\d{4})(\d{2})(\d{2})$/); if (m) return okDate(+m[1], +m[2], +m[3]);
+    if (/^\d+(\.\d+)?$/.test(s)) return toIsoDate(+s);
+    const d = new Date(s);
+    return isNaN(d) ? null : okDate(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+  // Excel sometimes turns CUSIPs like 412603E40 into the number 4.12603E+45, or drops leading zeros.
+  function fixCusip(v) {
+    if (v == null) return { cusip: null };
+    if (typeof v === 'number') {
+      const s = String(v);
+      const m = s.match(/^(\d)(?:\.(\d+))?e\+(\d+)$/i);
+      if (m) { const digits = m[1] + (m[2] || ''); const exp = +m[3] - (digits.length - 1); const c = digits + 'E' + pad(exp); if (c.length === 9) return { cusip: c, rebuilt: true }; }
+      if (Number.isInteger(v) && v < 1e9) return { cusip: s.padStart(9, '0'), rebuilt: s.length < 9 };
+      return { cusip: s };
+    }
+    const s = String(v).trim().toUpperCase();
+    if (/^\d{6,8}$/.test(s)) return { cusip: s.padStart(9, '0'), rebuilt: true };
+    return { cusip: s };
+  }
+  const looksLikeCusip = s => /^[0-9A-Z*@#]{8,12}$/.test(s || '') && /\d/.test(s);
+
+  function normIntent(v) {
+    if (v == null) return null; const s = String(v).trim(); if (!s) return null; const u = s.toUpperCase();
+    if (u === 'A' || u.startsWith('AVAIL') || u === 'AFS') return 'AFS';
+    if (u === 'H' || u.startsWith('HELD') || u === 'HTM') return 'HTM';
+    if (u === 'T' || u.startsWith('TRAD')) return 'Trading';
+    return s;
+  }
+  function normTax(v, header) {
+    if (v == null) return null; const s = String(v).trim().toLowerCase(); if (!s) return null;
+    const h = norm(header);
+    if (h === 'taxable') { if (s === 'y' || s === 'yes' || s === 'taxable') return 'Taxable'; if (s === 'n' || s === 'no') return 'Tax-Exempt'; }
+    if (/^(e|ex|exempt|tax[- ]?exempt|te|n|no)$/.test(s) || s.includes('exempt')) return 'Tax-Exempt';
+    if (/^(t|tx|taxable|y|yes|amt)$/.test(s) || s.includes('taxable')) return 'Taxable';
+    return null;
+  }
+  function normFreq(v) {
+    if (v == null) return null; const s = String(v).trim().toLowerCase(); if (!s) return null;
+    if (/^m|monthly|mthly/.test(s)) return 12;
+    if (/^q|quarter/.test(s)) return 4;
+    if (/semi|^s$|^sa$|^s\/a$|half/.test(s)) return 2;
+    if (/^a$|annual|^yearly/.test(s)) return 1;
+    return null; // numeric codes are not trusted (they differ by system)
+  }
+  function normCouponType(v) {
+    if (v == null) return null; const s = String(v).trim(); if (!s) return null; const l = s.toLowerCase();
+    if (/float|var|adj|arm|frn/.test(l)) return l.includes('adj') || l.includes('arm') ? 'Adjustable' : 'Floating';
+    if (/step/.test(l)) return 'Step';
+    if (/fix/.test(l)) return 'Fixed';
+    if (/zero/.test(l)) return 'Zero';
+    return s;
+  }
+
+  // Build holdings from rows using the mapping. Returns { rows, skipped, notes, stmtDate }
+  function buildRows(rows, hIdx, map, headers) {
+    const fl = fields(), out = [], notes = [];
+    let skipped = 0, rebuilt = [];
+    for (let i = hIdx + 1; i < rows.length; i++) {
+      const r = rows[i] || [];
+      const fc = fixCusip(map.cusip >= 0 ? r[map.cusip] : null);
+      if (!looksLikeCusip(fc.cusip)) { if (r.some(c => c != null && String(c).trim() !== '')) skipped++; continue; }
+      const h = { cusip: fc.cusip };
+      if (fc.rebuilt) { h._cusipRebuilt = true; rebuilt.push(fc.cusip); }
+      fl.forEach(f => {
+        if (f.key === 'cusip') return;
+        const idx = map[f.key]; if (idx == null || idx < 0) return;
+        const v = r[idx];
+        let val;
+        if (f.type === 'number') { val = toNumber(v); if (f.zeroIsBlank && val === 0) val = null; }
+        else if (f.type === 'date') val = toIsoDate(v);
+        else { val = v == null ? null : (v instanceof Date ? toIsoDate(v) : (String(v).trim() || null)); if (val && /^(n\/?a|none|null|-+)$/i.test(val)) val = null; }
+        if (f.key === 'intent') val = normIntent(val);
+        if (f.key === 'taxStatus') val = normTax(v, headers ? headers[idx] : '');
+        if (f.key === 'payFreq') val = normFreq(v);
+        if (f.key === 'couponType') val = normCouponType(val);
+        if (f.key === 'speedType' && val) val = String(val).toUpperCase().includes('PSA') ? 'PSA' : String(val).toUpperCase().includes('CPR') ? 'CPR' : val;
+        h[f.key] = val;
+      });
+      out.push(h);
+    }
+    fl.filter(f => f.pct).forEach(f => {
+      const vals = out.map(h => h[f.key]).filter(v => v != null && v !== 0);
+      if (vals.length && vals.every(v => Math.abs(v) < 0.25)) { out.forEach(h => { if (h[f.key] != null) h[f.key] *= 100; }); notes.push(`${f.label} was stored as decimals (e.g. 0.045) and was converted to percent (4.5).`); }
+    });
+    if (rebuilt.length) notes.push(`Excel had changed ${rebuilt.length} CUSIP(s) into numbers; rebuilt as ${rebuilt.join(', ')}. Please verify.`);
+    const zeroPar = out.filter(h => h.par === 0).length;
+    if (zeroPar) notes.push(`${zeroPar} row(s) have $0 par (paid off or sold) and are left out of totals.`);
+    const sd = out.map(h => h.stmtDate).filter(Boolean);
+    const stmtDate = sd.length ? sd.sort((a, b) => sd.filter(x => x === b).length - sd.filter(x => x === a).length)[0] : null;
+    return { rows: out, skipped, notes, stmtDate };
+  }
+
+  return { fields, setCustomFields, readFile, detectHeaderRow, headersOf, autoMap, buildRows, colLetter, toNumber, toIsoDate, parseCSV, dateFromFileName, norm };
+})();
+if (typeof module !== 'undefined') module.exports = Importer;
+
+</script>
+  <script>
+/* app.js - screens and user interaction */
+const App = (() => {
+  const S = { clients: [], snaps: [], clientId: null, snapId: null, view: 'dashboard', tab: 'overview', win: 90, assumeCalls: true, imp: null, customFields: [], taxRate: 21, cache: new Map() };
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const NA = '<span class="na">N/A</span>';
+  const FREQ_NAMES = { 12: 'Monthly', 4: 'Quarterly', 2: 'Semiannual', 1: 'Annual' };
+
+  // ---------- formatting (null always shows N/A, never 0) ----------
+  const nf = d => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const NF0 = nf(0), NF1 = nf(1), NF2 = nf(2), NF3 = nf(3), NF4 = nf(4);
+  const isNum = v => typeof v === 'number' && isFinite(v);
+  const wrap = fn => v => (v == null || v === '' || (typeof v === 'number' && !isFinite(v))) ? NA : fn(v);
+  const FMT = {
+    text: wrap(v => esc(v)),
+    int: wrap(v => NF0.format(v)),
+    money: wrap(v => v < 0 ? '(' + NF0.format(-v) + ')' : NF0.format(v)),
+    cash: wrap(v => (v < 0 ? '-$' : '$') + NF0.format(Math.abs(v))),
+    price: wrap(v => NF3.format(v)),
+    pct: wrap(v => NF3.format(v)),
+    pctS: wrap(v => NF3.format(v) + '%'),
+    pct2: wrap(v => NF2.format(v) + '%'),
+    pct1: wrap(v => NF1.format(v) + '%'),
+    num2: wrap(v => NF2.format(v)),
+    bp: wrap(v => (v > 0 ? '+' : '') + NF1.format(v)),
+    factor: wrap(v => NF4.format(v)),
+    yrs: wrap(v => NF2.format(v)),
+    freq: wrap(v => FREQ_NAMES[v] || esc(v)),
+    date: wrap(v => { const [y, m, d] = String(v).split('-'); return d ? `${m}/${d}/${y}` : esc(v); }),
+    month: v => { const [y, m] = v.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1] + ' ' + y; }
+  };
+  const NUMERIC = new Set(['int', 'money', 'cash', 'price', 'pct', 'pctS', 'pct2', 'pct1', 'num2', 'bp', 'factor', 'yrs']);
+  const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const signCls = v => isNum(v) ? (v < 0 ? 'neg' : 'pos') : '';
+
+  function toast(msg, kind = 'ok') { const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 3500); }
+  function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  function safeName(s) { return String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_'); }
+
+  // ---------- data access ----------
+  async function reload() {
+    S.clients = (await Store.getAll('clients')).sort((a, b) => a.name.localeCompare(b.name));
+    S.snaps = await Store.getAll('snapshots');
+    S.customFields = await Store.getSetting('customFields', []);
+    S.taxRate = await Store.getSetting('taxRate', 21);
+    Importer.setCustomFields(S.customFields);
+    S.cache.clear();
+    if (!S.clients.find(c => c.id === S.clientId)) S.clientId = (await Store.getSetting('lastClient', null)) || null;
+    if (!S.clients.find(c => c.id === S.clientId)) S.clientId = S.clients[0] ? S.clients[0].id : null;
+    const list = snapsFor(S.clientId);
+    if (!list.find(s => s.id === S.snapId)) S.snapId = list[0] ? list[0].id : null;
+  }
+  const client = id => S.clients.find(c => c.id === id);
+  const snapsFor = cid => S.snaps.filter(s => s.clientId === cid).sort((a, b) => b.asOf.localeCompare(a.asOf));
+  const curSnap = () => S.snaps.find(s => s.id === S.snapId) || null;
+  function prevSnap(snap) { const l = snapsFor(snap.clientId); const i = l.findIndex(s => s.id === snap.id); return l[i + 1] || null; }
+  function rowsOf(snap) {
+    if (!S.cache.has(snap.id)) { const c = client(snap.clientId) || {}; S.cache.set(snap.id, snap.rows.map(r => Calc.enrich(r, snap.asOf, { typeMap: c.typeMap || {}, taxRate: S.taxRate }))); }
+    return S.cache.get(snap.id);
+  }
+
+  // ---------- table component ----------
+  function table({ title, cols, rows, exportName, search = false, sortIdx = null, sortDir = 1, footer = null, note = '', empty = 'Nothing to show.', maxHeight = null, onRow = null, rowCls = null }) {
+    const wrapEl = document.createElement('section'); wrapEl.className = 'panel';
+    let q = '', si = sortIdx, sd = sortDir;
+    function view() {
+      let list = rows;
+      if (q) { const qq = q.toLowerCase(); list = list.filter(r => cols.some(c => { const v = c.get(r); return v != null && String(v).toLowerCase().includes(qq); })); }
+      if (si != null) { const c = cols[si]; list = list.slice().sort((a, b) => { const x = c.get(a), y = c.get(b); if (x == null && y == null) return 0; if (x == null) return 1; if (y == null) return -1; return (x < y ? -1 : x > y ? 1 : 0) * sd; }); }
+      return list;
+    }
+    function cell(c, r) {
+      const v = c.get(r), f = FMT[c.fmt || 'text'];
+      const cls = [NUMERIC.has(c.fmt) ? 'num' : '', (c.fmt === 'money' || c.fmt === 'bp') && isNum(v) && v < 0 ? 'neg' : '', c.cls ? c.cls(r) : ''].filter(Boolean).join(' ');
+      const tip = c.tip ? c.tip(r) : '';
+      return `<td class="${cls}"${tip ? ` title="${esc(tip)}"` : ''}>${f(v)}</td>`;
+    }
+    function draw() {
+      const list = view();
+      wrapEl.innerHTML = `
+        <div class="panel-head"><h3>${esc(title || '')}${rows.length ? ` <span class="muted">(${list.length}${list.length !== rows.length ? ' of ' + rows.length : ''})</span>` : ''}</h3>
+          <div class="panel-tools">${search ? `<input type="search" class="tsearch" placeholder="Search" value="${esc(q)}" aria-label="Search table">` : ''}${exportName ? `<button type="button" class="btn small texport">Export to Excel</button>` : ''}</div></div>
+        ${note ? `<p class="note">${note}</p>` : ''}
+        <div class="tscroll"${maxHeight ? ` style="max-height:${maxHeight}px"` : ''}><table class="grid">
+          <thead><tr>${cols.map((c, i) => `<th data-i="${i}" class="${NUMERIC.has(c.fmt) ? 'num' : ''}${si === i ? ' sorted' : ''}"${c.head ? ` title="${esc(c.head)}"` : ''}>${esc(c.label)}${si === i ? (sd > 0 ? ' &#9650;' : ' &#9660;') : ''}</th>`).join('')}</tr></thead>
+          <tbody>${list.length ? list.map((r, ri) => `<tr data-r="${ri}" class="${[onRow ? 'click' : '', rowCls ? rowCls(r) : ''].join(' ').trim()}">${cols.map(c => cell(c, r)).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="empty">${esc(empty)}</td></tr>`}</tbody>
+          ${footer && list.length ? `<tfoot><tr>${footer(list).map((v, i) => `<td class="${NUMERIC.has(cols[i].fmt) ? 'num' : ''}">${i === 0 ? esc(v || '') : (v === undefined ? '' : FMT[cols[i].fmt || 'text'](v))}</td>`).join('')}</tr></tfoot>` : ''}
+        </table></div>`;
+      $$('th', wrapEl).forEach(th => th.addEventListener('click', () => { const i = +th.dataset.i; if (si === i) sd = -sd; else { si = i; sd = NUMERIC.has(cols[i].fmt) ? -1 : 1; } draw(); }));
+      const s = $('.tsearch', wrapEl);
+      if (s) s.addEventListener('input', () => { q = s.value; const pos = s.selectionStart; draw(); const n = $('.tsearch', wrapEl); n.focus(); n.setSelectionRange(pos, pos); });
+      const ex = $('.texport', wrapEl); if (ex) ex.addEventListener('click', () => exportRows(exportName, cols, view(), footer));
+      if (onRow) { const l = list; $$('tbody tr.click', wrapEl).forEach(tr => tr.addEventListener('click', () => onRow(l[+tr.dataset.r]))); }
+    }
+    draw();
+    return wrapEl;
+  }
+  function exportRows(name, cols, list, footer) {
+    const aoa = [cols.map(c => c.label)];
+    list.forEach(r => aoa.push(cols.map(c => { const v = c.get(r); if (v == null) return 'N/A'; if (c.fmt === 'freq') return FREQ_NAMES[v] || v; if (c.fmt === 'date') { const d = Calc.toDate(v); return d ? new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) : v; } return v; })));
+    if (footer) aoa.push(footer(list).map((v, i) => i === 0 ? v : (v === undefined ? null : v == null ? 'N/A' : v)));
+    const file = safeName(name) + '_' + todayIso();
+    if (typeof XLSX !== 'undefined') {
+      const ws = XLSX.utils.aoa_to_sheet(aoa, { cellDates: true, dateNF: 'mm/dd/yyyy' });
+      ws['!cols'] = cols.map(c => ({ wch: Math.max(10, Math.min(40, c.label.length + 4)) }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Data'); XLSX.writeFile(wb, file + '.xlsx');
+    } else {
+      const csv = aoa.map(r => r.map(v => { if (v instanceof Date) v = `${v.getMonth() + 1}/${v.getDate()}/${v.getFullYear()}`; const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
+      download(file + '.csv', new Blob([csv], { type: 'text/csv' }));
+    }
+  }
+
+  // ---------- chart ----------
+  function barChart({ labels, series, height = 280, fmtY = v => '$' + NF0.format(v) }) {
+    const W = 1200, H = height, L = 78, R = 12, T = 14, B = 46;
+    const totals = labels.map((_, i) => series.reduce((a, s) => a + Math.max(0, s.values[i] || 0), 0));
+    let max = Math.max(...totals, 0); if (max <= 0) max = 1;
+    const mag = Math.pow(10, Math.floor(Math.log10(max))); let step = mag;
+    for (const s of [1, 2, 2.5, 5, 10]) { if (max / (s * mag) <= 5) { step = s * mag; break; } }
+    const top = Math.ceil(max / step) * step;
+    const pw = W - L - R, ph = H - T - B, bw = pw / Math.max(1, labels.length), gap = Math.min(10, bw * 0.25);
+    const y = v => T + ph - v / top * ph;
+    let g = '';
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L - 8}" y="${y(v) + 4}" class="ax" text-anchor="end">${esc(shortMoney(v))}</text>`;
+    const every = labels.length > 16 ? Math.ceil(labels.length / 12) : 1;
+    labels.forEach((lab, i) => {
+      let base = 0; const x = L + i * bw + gap / 2;
+      const tip = [esc(lab)].concat(series.map(s => `${esc(s.name)}: ${esc(fmtY(s.values[i] || 0))}`)).join('&#10;');
+      series.forEach(s => { const v = Math.max(0, s.values[i] || 0); if (!v) return; g += `<rect x="${x}" y="${y(base + v)}" width="${Math.max(1, bw - gap)}" height="${y(base) - y(base + v)}" class="${s.cls}"><title>${tip}</title></rect>`; base += v; });
+      if (i % every === 0) g += `<text x="${x + (bw - gap) / 2}" y="${H - B + 18}" class="ax" text-anchor="middle">${esc(lab)}</text>`;
+    });
+    const legend = series.length > 1 ? `<div class="legend">${series.map(s => `<span><i class="${s.cls}"></i>${esc(s.name)}</span>`).join('')}</div>` : '';
+    return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>${legend}</div>`;
+  }
+  function shortMoney(v) { if (v >= 1e9) return '$' + +(v / 1e9).toFixed(1) + 'B'; if (v >= 1e6) return '$' + +(v / 1e6).toFixed(1) + 'M'; if (v >= 1e3) return '$' + +(v / 1e3).toFixed(0) + 'K'; return '$' + v.toFixed(0); }
+
+  // ---------- top bar ----------
+  function renderTop() {
+    $$('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+    $('#clientSel').innerHTML = S.clients.length ? S.clients.map(c => `<option value="${esc(c.id)}"${c.id === S.clientId ? ' selected' : ''}>${esc(c.name)}</option>`).join('') : '<option value="">No clients yet</option>';
+    const list = snapsFor(S.clientId);
+    $('#snapSel').innerHTML = list.length ? list.map(s => `<option value="${esc(s.id)}"${s.id === S.snapId ? ' selected' : ''}>As of ${FMT.date(s.asOf)}</option>`).join('') : '<option value="">No uploads</option>';
+  }
+  function render() {
+    renderTop();
+    const main = $('#main'); main.innerHTML = '';
+    if (S.view === 'dashboard') renderDashboard(main);
+    else if (S.view === 'all') renderAll(main);
+    else if (S.view === 'import') renderImport(main);
+    else if (S.view === 'settings') renderSettings(main);
+  }
+
+  // ---------- shared bits ----------
+  function card(label, value, sub = '') { return `<div class="card"><div class="lbl">${esc(label)}</div><div class="val">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`; }
+  function winSelect() { return `<label class="inline">Next <select class="winSel">${[30, 90, 180, 365].map(d => `<option value="${d}"${S.win === d ? ' selected' : ''}>${d} days</option>`).join('')}</select></label>`; }
+  function bindWin(root) { $$('.winSel', root).forEach(s => s.addEventListener('change', () => { S.win = +s.value; render(); })); }
+  const flagTip = k => r => r._flags[k] || '';
+  const flagCls = k => r => r._flags[k] ? 'calc' : '';
+
+  // Columns for holdings. Optional columns appear only when the portfolio has data for them.
+  function holdingCols(rows, forPreview) {
+    const has = k => Calc.hasField(rows, k);
+    const cols = [
+      { label: 'CUSIP', get: r => r.cusip, tip: flagTip('cusip'), cls: r => r._flags.cusip ? 'warn' : '' },
+      { label: 'Description', get: r => r.description },
+      { label: 'Sector', get: r => r.category, tip: flagTip('category'), cls: flagCls('category') },
+      { label: 'Type', get: r => r.typeKey },
+      { label: 'Intent', get: r => r.intent },
+      { label: 'State', get: r => r.state },
+      { label: 'Orig Face', get: r => r.origFace, fmt: 'money' },
+      { label: 'Current Par', get: r => r.par, fmt: 'money', tip: flagTip('par'), cls: flagCls('par') }
+    ];
+    if (rows.some(r => r.pool)) cols.push({ label: 'Factor', get: r => r.pool ? r.factor : null, fmt: 'factor' });
+    cols.push(
+      { label: 'Coupon', get: r => r.coupon, fmt: 'pct' },
+      { label: 'Maturity', get: r => r.maturity, fmt: 'date', cls: r => r.matured ? 'warn' : '' },
+      { label: 'Call Date', get: r => r.callable ? r.callDate : null, fmt: 'date' }
+    );
+    if (has('callPrice')) cols.push({ label: 'Call Price', get: r => r.callable ? (r.callPrice || null) : null, fmt: 'price' });
+    if (has('callType')) cols.push({ label: 'Call Type', get: r => r.callable ? r.callType : null });
+    cols.push(
+      { label: 'Book Price', get: r => r.bookPrice, fmt: 'price', tip: flagTip('bookPrice'), cls: flagCls('bookPrice') },
+      { label: 'Book Value', get: r => r.bookValue, fmt: 'money', tip: flagTip('bookValue'), cls: flagCls('bookValue') },
+      { label: 'Book Yield', get: r => r.bookYield, fmt: 'pct', tip: flagTip('bookYield'), cls: flagCls('bookYield') },
+      { label: 'TEY', head: `Tax-equivalent book yield at ${S.taxRate}%`, get: r => r.tey, fmt: 'pct', tip: flagTip('taxStatus'), cls: flagCls('taxStatus') },
+      { label: 'Tax', get: r => r.taxStatus, tip: flagTip('taxStatus'), cls: flagCls('taxStatus') },
+      { label: 'Mkt Price', get: r => r.marketPrice, fmt: 'price', tip: flagTip('marketPrice'), cls: flagCls('marketPrice') },
+      { label: 'Market Value', get: r => r.marketValue, fmt: 'money', tip: flagTip('marketValue'), cls: flagCls('marketValue') },
+      { label: 'Gain/Loss', get: r => r.gainLoss, fmt: 'money' },
+      { label: 'Avg Life', get: r => r.avgLife, fmt: 'yrs', tip: flagTip('avgLife'), cls: flagCls('avgLife') }
+    );
+    if (has('duration')) cols.push({ label: 'Duration', get: r => r.duration, fmt: 'yrs' });
+    if (rows.some(r => r.pool)) cols.push({ label: 'CPR', head: '3-month prepayment speed', get: r => r.pool ? r.cpr : null, fmt: 'num2', tip: flagTip('cpr'), cls: flagCls('cpr') });
+    cols.push({ label: 'Pays', get: r => r.freq, fmt: 'freq', tip: flagTip('freq'), cls: flagCls('freq') });
+    if (has('couponType')) cols.push({ label: 'Cpn Type', get: r => r.couponType, cls: r => r.floating || r.couponType === 'Step' ? 'warn' : '' });
+    if (has('moody')) cols.push({ label: "Moody's", get: r => r.moody });
+    if (has('sp')) cols.push({ label: 'S&P', get: r => r.sp });
+    S.customFields.forEach(f => { if (forPreview || has(f.key)) cols.push({ label: f.label, get: r => r[f.key], fmt: f.type === 'number' ? 'price' : f.type === 'date' ? 'date' : 'text' }); });
+    return cols;
+  }
+  const SUM_LABELS = ['Orig Face', 'Current Par', 'Book Value', 'Market Value', 'Gain/Loss', 'Par'];
+  function sumFooter(cols, getRow = r => r) {
+    return list => cols.map((c, i) => {
+      if (i === 0) return 'Total';
+      if (SUM_LABELS.includes(c.label)) return Calc.sum(list.map(r => ({ v: c.get(r) })), 'v');
+      if (c.label === 'Book Yield') return Calc.wBookYield(list.map(getRow));
+      return undefined;
+    });
+  }
+
+  // ---------- dashboard ----------
+  function renderDashboard(main) {
+    if (!S.clients.length || !curSnap()) {
+      main.innerHTML = `<div class="empty-state"><h2>No portfolio loaded</h2><p>${S.clients.length ? 'This client has no uploads yet.' : 'Start by adding a client and importing their portfolio file.'}</p><button type="button" class="btn primary" id="goImport">Import a portfolio</button></div>`;
+      $('#goImport').addEventListener('click', () => { S.view = 'import'; render(); });
+      return;
+    }
+    const snap = curSnap(), rows = rowsOf(snap), live = rows.filter(r => !r.inactive), sm = Calc.summary(live), c = client(snap.clientId);
+    const prev = prevSnap(snap);
+    const age = Math.round((Calc.toDate(todayIso()) - Calc.toDate(snap.asOf)) / 86400000);
+    const head = document.createElement('div'); head.className = 'page-head';
+    head.innerHTML = `
+      <div><h2>${esc(c.name)}</h2>
+      <div class="sub">Portfolio as of ${FMT.date(snap.asOf)} &middot; ${esc(snap.fileName || '')} &middot; imported ${FMT.date(snap.importedAt.slice(0, 10))}${age > 45 ? ` <span class="tag warn">${age} days old - new statement due</span>` : ''}</div></div>
+      <div class="tabs">${[['overview', 'Overview'], ['calls', 'Calls &amp; Maturities'], ['cash', 'Cash Flow'], ['holdings', 'Holdings'], ['changes', 'Changes']].map(([k, l]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? 'active' : ''}">${l}</button>`).join('')}</div>`;
+    main.appendChild(head);
+    $$('.tabs button', head).forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.tab; render(); }));
+    const body = document.createElement('div'); main.appendChild(body);
+
+    const notes = [];
+    const inactive = rows.length - live.length;
+    if (inactive) notes.push(`${inactive} holding(s) are matured or show $0 par and are left out of totals.`);
+    if (rows.some(r => r._flags.cusip)) notes.push(`Some CUSIPs were rebuilt after Excel turned them into numbers (shown in orange). Please verify them.`);
+    if (sm.calcYieldCount) notes.push(`${sm.calcYieldCount} book yield(s) were not in the file and were estimated from book price (shown in <i>italics</i>; hover for detail).`);
+    if (sm.calcPriceCount) notes.push(`${sm.calcPriceCount} book price(s) were calculated as Book Value / Par x 100.`);
+    if (sm.noYieldCount) notes.push(`${sm.noYieldCount} holding(s) have no book yield and not enough data to estimate one; they are left out of the weighted yield.`);
+    if (sm.poolNoCpr) notes.push(`${sm.poolNoCpr} of ${sm.poolCount} pay-down securities have no prepayment speed in the file, so only scheduled principal is projected for them.`);
+    if (sm.floatCount) notes.push(`${sm.floatCount} holding(s) have floating, adjustable, or step coupons. Cash flow uses today's coupon for them.`);
+    if (sm.guessedCat) notes.push(`Sector was guessed for ${sm.guessedCat} holding(s) (shown in <i>italics</i>). Confirm sectors in Settings &gt; Security types.`);
+    const noteHtml = notes.length ? `<div class="notes">${notes.map(n => `<div>${n}</div>`).join('')}</div>` : '';
+
+    if (S.tab === 'overview') {
+      const imp = Calc.yieldImpact(live, snap.asOf, S.win);
+      body.innerHTML = `
+        <div class="cards">
+          ${card('Holdings', FMT.int(sm.count))}
+          ${card('Original Face', FMT.cash(sm.origFace))}
+          ${card('Current Par', FMT.cash(sm.par))}
+          ${card('Book Value', FMT.cash(sm.bookValue))}
+          ${card('Market Value', FMT.cash(sm.marketValue))}
+          ${card('Unrealized Gain/Loss', `<span class="${signCls(sm.gainLoss)}">${FMT.cash(sm.gainLoss)}</span>`, isNum(sm.gainLossPct) ? FMT.pct2(sm.gainLossPct) + ' of book' : '')}
+          ${card('Wtd Book Yield', FMT.pctS(sm.bookYield), 'weighted by book value')}
+          ${card('Wtd Tax-Equiv Yield', FMT.pctS(sm.tey), `at ${S.taxRate}% tax rate`)}
+          ${card('Wtd Book Price', FMT.price(sm.bookPrice))}
+          ${card('Wtd Coupon', FMT.pctS(sm.coupon))}
+          ${card('Avg Life (yrs)', FMT.yrs(sm.avgLife), 'pools by average life')}
+          ${card('Duration', FMT.yrs(sm.duration), sm.durationCover && sm.durationCover < sm.count ? `${sm.durationCover} of ${sm.count} holdings have it` : 'weighted by market value')}
+          ${card('Tax-Exempt Share', FMT.pct1(sm.exemptPct), 'of book value')}
+        </div>
+        ${noteHtml}
+        <section class="panel">
+          <div class="panel-head"><h3>Reinvestment outlook</h3><div class="panel-tools">${winSelect()}</div></div>
+          <div class="cards inner">
+            ${card('Par maturing or likely called', FMT.cash(imp.rollOffPar), imp.rollOffCount + ' holding(s)')}
+            ${card('Projected pool pay-downs', FMT.cash(imp.paydowns), imp.paydowns == null ? 'no pay-down securities' : 'principal from pools')}
+            ${card('Yield on maturing/called par', FMT.pctS(imp.rollOffYield))}
+            ${card('Book yield today', FMT.pctS(imp.current))}
+            ${card('Book yield after roll-off', FMT.pctS(imp.remaining), isNum(imp.changeBp) ? `<span class="${signCls(imp.changeBp)}">${FMT.bp(imp.changeBp)} bp</span>` : '')}
+          </div>
+          <p class="note">"Likely called" = callable bond with market price above its call price (100 if the file has none), or pre-refunded.</p>
+        </section>
+        <div class="two" id="grp"></div>`;
+      bindWin(body);
+      const grp = $('#grp', body);
+      const gcols = name => [
+        { label: name, get: r => r.group },
+        { label: 'Count', get: r => r.count, fmt: 'int' },
+        { label: 'Par', get: r => r.par, fmt: 'money' },
+        { label: 'Book Value', get: r => r.bookValue, fmt: 'money' },
+        { label: 'Market Value', get: r => r.marketValue, fmt: 'money' },
+        { label: 'Gain/Loss', get: r => r.gainLoss, fmt: 'money' },
+        { label: 'Book Yield', get: r => r.bookYield, fmt: 'pct' },
+        { label: '% of Par', get: r => sm.par && r.par != null ? r.par / sm.par * 100 : null, fmt: 'pct1' }
+      ];
+      const gfoot = cols => list => cols.map((cc, i) => i === 0 ? 'Total' : cc.label === 'Count' ? list.reduce((a, r) => a + r.count, 0) : ['Par', 'Book Value', 'Market Value', 'Gain/Loss'].includes(cc.label) ? Calc.sum(list.map(r => ({ v: cc.get(r) })), 'v') : cc.label === 'Book Yield' ? sm.bookYield : undefined);
+      const group = (title, key, label) => {
+        if (!Calc.hasField(live, key)) { const p = document.createElement('section'); p.className = 'panel'; p.innerHTML = `<div class="panel-head"><h3>${esc(title)}</h3></div><p class="na-block">N/A &mdash; this portfolio file has no ${esc(label)} information.</p>`; grp.appendChild(p); return; }
+        const cols = gcols(label);
+        grp.appendChild(table({ title, cols, rows: Calc.groupBy(live, key), exportName: c.name + '_' + safeName(title), footer: gfoot(cols), maxHeight: 380 }));
+      };
+      group('By Sector', 'category', 'Sector');
+      group('By Intent / FASB', 'intent', 'Intent');
+      group('By Tax Status', 'taxStatus', 'Tax Status');
+      group('By State', 'state', 'State');
+    }
+
+    if (S.tab === 'calls') {
+      const ev = Calc.events(live, snap.asOf, S.win), imp = Calc.yieldImpact(live, snap.asOf, S.win);
+      const sumPar = list => list.length ? list.reduce((a, e) => a + (e.r.par || 0), 0) : 0;
+      const mats = ev.filter(e => e.type === 'Maturity'), likely = ev.filter(e => e.rollOff && e.type !== 'Maturity'), possible = ev.filter(e => !e.rollOff && e.type !== 'Maturity');
+      const anyCallData = Calc.hasField(live, 'callDate');
+      const top = document.createElement('section'); top.className = 'panel';
+      top.innerHTML = `<div class="panel-head"><h3>Window</h3><div class="panel-tools">${winSelect()}</div></div>
+        <div class="cards inner">
+          ${card('Maturing', FMT.cash(sumPar(mats)), mats.length + ' holding(s)')}
+          ${card('Likely called', anyCallData ? FMT.cash(sumPar(likely)) : NA, anyCallData ? likely.length + ' holding(s)' : 'no call dates in file')}
+          ${card('Possible calls (below call price)', anyCallData ? FMT.cash(sumPar(possible)) : NA, anyCallData ? possible.length + ' holding(s)' : 'no call dates in file')}
+          ${card('Projected pool pay-downs', FMT.cash(imp.paydowns), imp.paydowns == null ? 'no pay-down securities' : '')}
+          ${card('Yield change if rolled off', isNum(imp.changeBp) ? `<span class="${signCls(imp.changeBp)}">${FMT.bp(imp.changeBp)} bp</span>` : NA, isNum(imp.current) ? `${FMT.pctS(imp.current)} to ${FMT.pctS(imp.remaining)}` : '')}
+        </div>`;
+      body.appendChild(top); bindWin(top);
+      const ecols = [
+        { label: 'Event', get: e => e.type, cls: e => e.rollOff ? 'hl' : '' },
+        { label: 'Date', get: e => e.date, fmt: 'date' },
+        { label: 'CUSIP', get: e => e.r.cusip },
+        { label: 'Description', get: e => e.r.description },
+        { label: 'Sector', get: e => e.r.category },
+        { label: 'Par', get: e => e.r.par, fmt: 'money' },
+        { label: 'Coupon', get: e => e.r.coupon, fmt: 'pct' },
+        { label: 'Maturity', get: e => e.r.maturity, fmt: 'date' },
+        { label: 'Call Price', get: e => e.type === 'Maturity' ? null : (e.r.callPrice || 100), fmt: 'price' },
+        { label: 'Call Type', get: e => e.type === 'Maturity' ? null : e.r.callType },
+        { label: 'Book Yield', get: e => e.r.bookYield, fmt: 'pct', cls: e => e.r._flags.bookYield ? 'calc' : '' },
+        { label: 'Mkt Price', get: e => e.r.marketPrice, fmt: 'price' },
+        { label: 'Market Value', get: e => e.r.marketValue, fmt: 'money' }
+      ];
+      body.appendChild(table({ title: `Calls and maturities in the next ${S.win} days`, cols: ecols, rows: ev, exportName: c.name + '_calls_maturities_' + S.win + 'd', search: true, footer: list => ecols.map((cc, i) => i === 0 ? 'Total' : ['Par', 'Market Value'].includes(cc.label) ? Calc.sum(list.map(e => ({ v: cc.get(e) })), 'v') : cc.label === 'Book Yield' ? Calc.wBookYield(list.map(e => e.r)) : undefined), empty: 'No calls or maturities in this window.' }));
+      const lad = Calc.ladder(live), hasPools = lad.some(l => l.poolPar);
+      const lp = document.createElement('section'); lp.className = 'panel';
+      lp.innerHTML = `<div class="panel-head"><h3>Maturity ladder (par by year)</h3></div>${lad.length ? barChart({ labels: lad.map(l => l.year), series: [{ name: 'Bonds (maturity or likely call)', values: lad.map(l => l.bulletPar), cls: 's1' }].concat(hasPools ? [{ name: 'Pay-down securities (by average life)', values: lad.map(l => l.poolPar), cls: 's2' }] : []) }) : '<p class="na-block">N/A &mdash; no maturity dates in this file.</p>'}`;
+      body.appendChild(lp);
+      const lcols = [
+        { label: 'Year', get: l => l.year },
+        { label: 'Holdings', get: l => l.count, fmt: 'int' },
+        { label: 'Bonds', head: 'Bullet bonds by maturity or likely call date', get: l => l.bulletPar, fmt: 'money' }
+      ].concat(hasPools ? [{ label: 'Pools', head: 'Pay-down securities by average life', get: l => l.poolPar, fmt: 'money' }] : []).concat([
+        { label: 'Par', get: l => l.par, fmt: 'money' },
+        { label: '% of Par', get: l => l.pct, fmt: 'pct1' },
+        { label: 'Book Yield', get: l => l.bookYield, fmt: 'pct' }
+      ]);
+      body.appendChild(table({ title: 'Ladder detail', cols: lcols, rows: lad, exportName: c.name + '_maturity_ladder', note: 'Bonds are placed by maturity, or call date if likely called. Pay-down securities are placed by average life (from the file, or projected if missing).', footer: list => lcols.map((cc, i) => i === 0 ? 'Total' : ['Holdings', 'Bonds', 'Pools', 'Par'].includes(cc.label) ? list.reduce((a, l) => a + (cc.get(l) || 0), 0) : cc.label === 'Book Yield' ? sm.bookYield : undefined) }));
+    }
+
+    if (S.tab === 'cash') {
+      const cf = Calc.cashFlows(live, snap.asOf, 24, S.assumeCalls);
+      const intKnown = cf.some(b => b.interest != null), hasPools = live.some(r => r.pool);
+      const s12 = (k, n) => cf.slice(0, n).reduce((a, b) => a + (b[k] || 0), 0);
+      const p = document.createElement('section'); p.className = 'panel';
+      p.innerHTML = `<div class="panel-head"><h3>Projected cash flow - next 24 months</h3>
+        <div class="panel-tools"><label class="chk"><input type="checkbox" id="assume"${S.assumeCalls ? ' checked' : ''}> Assume likely calls are exercised</label></div></div>
+        <div class="cards inner">
+          ${card('Interest (12 mo)', intKnown ? FMT.cash(s12('interest', 12)) : NA)}
+          ${card('Principal (12 mo)', FMT.cash(s12('principal', 12)), hasPools ? `incl. ${FMT.cash(s12('poolPrincipal', 12))} pool pay-downs` : '')}
+          ${card('Interest (24 mo)', intKnown ? FMT.cash(s12('interest', 24)) : NA)}
+          ${card('Principal (24 mo)', FMT.cash(s12('principal', 24)), hasPools ? `incl. ${FMT.cash(s12('poolPrincipal', 24))} pool pay-downs` : '')}
+        </div>
+        ${barChart({ labels: cf.map(b => FMT.month(b.key)), series: [{ name: 'Interest', values: cf.map(b => b.interest || 0), cls: 's1' }, { name: 'Maturities and calls', values: cf.map(b => b.principal - b.poolPrincipal), cls: 's2' }].concat(hasPools ? [{ name: 'Pool pay-downs', values: cf.map(b => b.poolPrincipal), cls: 's3' }] : []) })}
+        <p class="note">Interest uses each holding's pay frequency (from the file, or the default for its sector). Pay-down securities amortize on a level-payment schedule to final maturity plus prepayments at the file's 3-month speed. Collateral detail (actual loan terms, balloons) is not modeled, so pool figures are estimates.</p>`;
+      body.appendChild(p);
+      $('#assume', p).addEventListener('change', e => { S.assumeCalls = e.target.checked; render(); });
+      const ccols = [
+        { label: 'Month', get: b => FMT.month(b.key) },
+        { label: 'Interest', get: b => b.interest, fmt: 'money' },
+        { label: 'Maturities/Calls', get: b => b.principal - b.poolPrincipal, fmt: 'money' }
+      ].concat(hasPools ? [{ label: 'Pool Pay-downs', get: b => b.poolPrincipal, fmt: 'money' }] : []).concat([
+        { label: 'Total', get: b => b.total, fmt: 'money' },
+        { label: 'Cumulative', get: b => b.cumulative, fmt: 'money' }
+      ]);
+      body.appendChild(table({ title: 'Monthly detail', cols: ccols, rows: cf, exportName: c.name + '_cash_flow_24m', footer: list => ccols.map((cc, i) => i === 0 ? 'Total' : cc.label === 'Cumulative' ? undefined : Calc.sum(list.map(b => ({ v: cc.get(b) })), 'v')) }));
+    }
+
+    if (S.tab === 'holdings') {
+      if (noteHtml) body.insertAdjacentHTML('beforeend', noteHtml);
+      const hc = holdingCols(rows);
+      body.appendChild(table({ title: 'Holdings', cols: hc, rows, exportName: c.name + '_holdings_' + snap.asOf, search: true, sortIdx: hc.findIndex(x => x.label === 'Maturity'), sortDir: 1, footer: list => sumFooter(hc)(list.filter(r => !r.inactive)), maxHeight: 640, rowCls: r => r.inactive ? 'inactive' : '', note: 'Italic values were calculated or assumed (hover for detail). Grey rows are matured or $0 par and are not in totals. Columns with no data in this file are hidden.' }));
+    }
+
+    if (S.tab === 'changes') {
+      if (!prev) { body.innerHTML = `<div class="empty-state small"><p>This is the first upload for ${esc(c.name)}. Changes will show after the next statement is imported.</p></div>`; return; }
+      const pr = rowsOf(prev).filter(r => !r.inactive), ch = Calc.compare(pr, live), ps = Calc.summary(pr);
+      const d = (a, b) => (isNum(a) && isNum(b)) ? b - a : null;
+      const dy = d(ps.bookYield, sm.bookYield);
+      body.innerHTML = `<div class="cards">
+        ${card('Compared to', 'As of ' + FMT.date(prev.asOf))}
+        ${card('Current par change', `<span class="${signCls(d(ps.par, sm.par))}">${FMT.cash(d(ps.par, sm.par))}</span>`)}
+        ${card('Book value change', `<span class="${signCls(d(ps.bookValue, sm.bookValue))}">${FMT.cash(d(ps.bookValue, sm.bookValue))}</span>`)}
+        ${card('Book yield change', isNum(dy) ? `<span class="${signCls(dy)}">${FMT.bp(dy * 100)} bp</span>` : NA, isNum(dy) ? `${FMT.pctS(ps.bookYield)} to ${FMT.pctS(sm.bookYield)}` : '')}
+        ${card('Added / Removed', `${ch.filter(x => x.change === 'Added').length} / ${ch.filter(x => x.change === 'Removed').length}`)}
+      </div>`;
+      const kc = [
+        { label: 'Change', get: x => x.change, cls: x => x.change === 'Added' ? 'pos' : x.change === 'Removed' ? 'neg' : '' },
+        { label: 'CUSIP', get: x => x.cusip },
+        { label: 'Description', get: x => x.description },
+        { label: 'Maturity', get: x => x.maturity, fmt: 'date' },
+        { label: 'Prior Par', get: x => x.prevPar, fmt: 'money' },
+        { label: 'Current Par', get: x => x.par, fmt: 'money' },
+        { label: 'Par Change', get: x => x.parChg, fmt: 'money' },
+        { label: 'Prior Book Yield', get: x => x.prevYield, fmt: 'pct' },
+        { label: 'Book Yield', get: x => x.bookYield, fmt: 'pct' },
+        { label: 'Yield Chg (bp)', get: x => x.yieldChgBp, fmt: 'bp' }
+      ];
+      body.appendChild(table({ title: 'Position changes', cols: kc, rows: ch, exportName: c.name + '_changes_' + snap.asOf, search: true, empty: 'No position changes.', note: 'Removed = sold, matured, called, or not on the new statement. Pay-down = normal principal pay-down on a pool.' }));
+    }
+  }
+
+  // ---------- all clients ----------
+  function renderAll(main) {
+    const data = S.clients.map(c => {
+      const sn = snapsFor(c.id)[0];
+      if (!sn) return { c, sn: null };
+      const live = rowsOf(sn).filter(r => !r.inactive), sm = Calc.summary(live), imp = Calc.yieldImpact(live, sn.asOf, S.win);
+      const age = Math.round((Calc.toDate(todayIso()) - Calc.toDate(sn.asOf)) / 86400000);
+      const cash = (imp.rollOffPar || 0) + (imp.paydowns || 0);
+      return { c, sn, sm, imp, age, cash };
+    });
+    const head = document.createElement('div'); head.className = 'page-head';
+    head.innerHTML = `<div><h2>All clients</h2><div class="sub">Latest upload for each client. Sorted by cash coming back (maturities, likely calls, and pool pay-downs).</div></div><div>${winSelect()}</div>`;
+    main.appendChild(head); bindWin(head);
+    const wd = data.filter(d => d.sn);
+    const tot = k => wd.length ? Calc.sum(wd.map(d => ({ v: k(d) })), 'v') : null;
+    main.insertAdjacentHTML('beforeend', `<div class="cards">${card('Clients', FMT.int(S.clients.length), wd.length + ' with data')}${card('Total par monitored', FMT.cash(tot(d => d.sm.par)))}${card('Total market value', FMT.cash(tot(d => d.sm.marketValue)))}${card(`Cash coming back (${S.win}d)`, FMT.cash(tot(d => d.cash)))}${card('Statements over 45 days old', FMT.int(wd.length ? wd.filter(d => d.age > 45).length : null))}</div>`);
+    const g = (f) => d => d.sm ? f(d) : null;
+    const cols = [
+      { label: 'Client', get: d => d.c.name, cls: () => 'link' },
+      { label: 'As Of', get: d => d.sn ? d.sn.asOf : null, fmt: 'date', cls: d => d.age > 45 ? 'warn' : '' },
+      { label: 'Holdings', get: g(d => d.sm.count), fmt: 'int' },
+      { label: 'Current Par', get: g(d => d.sm.par), fmt: 'money' },
+      { label: 'Book Value', get: g(d => d.sm.bookValue), fmt: 'money' },
+      { label: 'Market Value', get: g(d => d.sm.marketValue), fmt: 'money' },
+      { label: 'Gain/Loss', get: g(d => d.sm.gainLoss), fmt: 'money' },
+      { label: 'Book Yield', get: g(d => d.sm.bookYield), fmt: 'pct' },
+      { label: 'TEY', get: g(d => d.sm.tey), fmt: 'pct' },
+      { label: 'Duration', get: g(d => d.sm.duration), fmt: 'yrs' },
+      { label: `Maturing/Called ${S.win}d`, get: g(d => d.imp.rollOffPar), fmt: 'money' },
+      { label: `Pool Pay-downs ${S.win}d`, get: g(d => d.imp.paydowns), fmt: 'money' },
+      { label: `Cash Back ${S.win}d`, get: g(d => d.cash), fmt: 'money', cls: () => 'hl' },
+      { label: 'Yield After', get: g(d => d.imp.remaining), fmt: 'pct' },
+      { label: 'Chg (bp)', get: g(d => d.imp.changeBp), fmt: 'bp' }
+    ];
+    main.appendChild(table({ title: 'Clients', cols, rows: data, exportName: 'all_clients_' + S.win + 'd', search: true, sortIdx: 12, sortDir: -1, empty: 'No clients yet. Use Import to add one.', onRow: d => { S.clientId = d.c.id; S.snapId = d.sn ? d.sn.id : null; S.view = 'dashboard'; S.tab = 'overview'; Store.setSetting('lastClient', d.c.id); render(); } }));
+  }
+
+  // ---------- security type editor (shared by Import and Settings) ----------
+  function typeEditorHtml(entries, typeMap) {
+    if (!entries.length) return '<p class="na-block">N/A &mdash; this file has no sector or type column. Sectors are guessed from descriptions.</p>';
+    return `<table class="grid types"><thead><tr><th>Type in file</th><th class="num">Holdings</th><th>Sector</th><th>Pays</th></tr></thead><tbody>
+      ${entries.map(([k, cnt]) => { const t = typeMap[k] || {}; return `<tr><td>${esc(k)}${t.guessed ? ' <span class="tag">guessed</span>' : ''}</td><td class="num">${cnt}</td>
+        <td><select data-tk="${esc(k)}" data-tf="cat">${Calc.CATEGORIES.map(cat => `<option${t.cat === cat ? ' selected' : ''}>${cat}</option>`).join('')}</select></td>
+        <td><select data-tk="${esc(k)}" data-tf="freq"><option value="">Default / from file</option>${[12, 4, 2, 1].map(f => `<option value="${f}"${t.freq === f ? ' selected' : ''}>${FREQ_NAMES[f]}</option>`).join('')}</select></td></tr>`; }).join('')}
+      </tbody></table>`;
+  }
+  function bindTypeEditor(root, typeMap, after) {
+    $$('select[data-tk]', root).forEach(s => s.addEventListener('change', () => {
+      const k = s.dataset.tk; typeMap[k] = Object.assign({}, typeMap[k]);
+      if (s.dataset.tf === 'cat') typeMap[k].cat = s.value; else typeMap[k].freq = s.value ? +s.value : null;
+      typeMap[k].guessed = false; after();
+    }));
+  }
+  function typeEntries(rows) { const m = new Map(); rows.forEach(r => { const k = Calc.typeKey(r); if (k) m.set(k, (m.get(k) || 0) + 1); }); return [...m.entries()].sort((a, b) => b[1] - a[1]); }
+  function fillTypeGuesses(rows, typeMap) {
+    const groups = new Map(); rows.forEach(r => { const k = Calc.typeKey(r); if (!k) return; if (!groups.has(k)) groups.set(k, []); groups.get(k).push(r); });
+    groups.forEach((list, k) => { if (!typeMap[k] || !typeMap[k].cat) typeMap[k] = Object.assign({ freq: null }, typeMap[k], { cat: Calc.guessTypeCategory(k, list), guessed: true }); });
+  }
+
+  // ---------- import ----------
+  function renderImport(main) {
+    const imp = S.imp;
+    const clientOpts = S.clients.map(c => `<option value="${esc(c.id)}"${c.id === S.clientId ? ' selected' : ''}>${esc(c.name)}</option>`).join('');
+    main.innerHTML = `
+      <div class="page-head"><div><h2>Import a portfolio</h2><div class="sub">The file is read in this browser only. Nothing is uploaded anywhere.</div></div></div>
+      <section class="panel form">
+        <div class="row3">
+          <label>Client<select id="impClient">${clientOpts || '<option value="">Add a client first</option>'}</select></label>
+          <label>Or add a new client<span class="joined"><input id="newClient" placeholder="Bank name"><button type="button" class="btn" id="addClient">Add</button></span></label>
+          <label>Statement as-of date${imp && imp.asOfSource ? ` <span class="tag">${esc(imp.asOfSource)}</span>` : ''}<input type="date" id="asOf" value="${esc(imp ? imp.asOf : todayIso())}"></label>
+        </div>
+        <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv">
+          <span>${imp ? `<b>${esc(imp.fileName)}</b> loaded. Choose another file to replace it.` : '<b>Choose a file</b> or drag it here (Excel or CSV)'}</span></label>
+      </section>
+      <div id="mapArea"></div>`;
+    $('#addClient').addEventListener('click', addClient);
+    $('#newClient').addEventListener('keydown', e => { if (e.key === 'Enter') addClient(); });
+    $('#impClient').addEventListener('change', e => { S.clientId = e.target.value; if (S.imp) { remap(); S.imp.typeMap = JSON.parse(JSON.stringify((client(S.clientId) || {}).typeMap || {})); } render(); });
+    $('#asOf').addEventListener('change', e => { if (S.imp) { S.imp.asOf = e.target.value; S.imp.asOfSource = ''; drawMap(); } });
+    const fi = $('#file'), drop = $('#drop');
+    fi.addEventListener('change', () => fi.files[0] && loadFile(fi.files[0]));
+    ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+    if (imp) drawMap();
+  }
+  async function addClient() {
+    const name = $('#newClient').value.trim(); if (!name) return;
+    if (S.clients.some(c => c.name.toLowerCase() === name.toLowerCase())) { toast('That client already exists.', 'err'); return; }
+    const c = { id: uid(), name, map: {}, typeMap: {}, created: new Date().toISOString() };
+    await Store.put('clients', c); S.clientId = c.id; await Store.setSetting('lastClient', c.id); await reload();
+    if (S.imp) { remap(); S.imp.typeMap = {}; } render(); toast('Client added.');
+  }
+  async function loadFile(file) {
+    try {
+      const { sheets, merges } = await Importer.readFile(file);
+      const names = Object.keys(sheets);
+      let best = names[0], bs = -1;
+      names.forEach(n => { const d = Importer.detectHeaderRow(sheets[n]); if (d.score > bs) { bs = d.score; best = n; } });
+      S.imp = { fileName: file.name, sheets, merges: merges || {}, sheet: best, asOf: todayIso(), asOfSource: '', typeMap: JSON.parse(JSON.stringify((client(S.clientId) || {}).typeMap || {})) };
+      setSheet(best);
+      const built = Importer.buildRows(S.imp.sheets[best], S.imp.hIdx, S.imp.map, S.imp.headers);
+      const fromName = Importer.dateFromFileName(file.name);
+      if (built.stmtDate) { S.imp.asOf = built.stmtDate; S.imp.asOfSource = 'from file'; }
+      else if (fromName) { S.imp.asOf = fromName; S.imp.asOfSource = 'from file name'; }
+      render();
+    } catch (e) { console.error(e); toast(e.message || 'Could not read that file.', 'err'); }
+  }
+  function setSheet(name) { const imp = S.imp; imp.sheet = name; imp.hIdx = Importer.detectHeaderRow(imp.sheets[name]).index; remap(); }
+  function remap() {
+    const imp = S.imp, c = client(S.clientId);
+    imp.headers = Importer.headersOf(imp.sheets[imp.sheet], imp.hIdx, imp.merges[imp.sheet]);
+    imp.map = Importer.autoMap(imp.headers, c ? c.map : null);
+  }
+  function drawMap() {
+    const imp = S.imp, area = $('#mapArea'), rows = imp.sheets[imp.sheet];
+    const built = Importer.buildRows(rows, imp.hIdx, imp.map, imp.headers);
+    fillTypeGuesses(built.rows, imp.typeMap);
+    const enriched = built.rows.map(r => Calc.enrich(r, imp.asOf, { typeMap: imp.typeMap, taxRate: S.taxRate }));
+    const fl = Importer.fields();
+    const samples = i => { const out = []; for (let k = imp.hIdx + 1; k < rows.length && out.length < 3; k++) { const v = (rows[k] || [])[i]; if (v != null && String(v).trim() !== '') out.push(v instanceof Date ? FMT.date(Importer.toIsoDate(v)) : String(v).trim()); } return out.join(' | '); };
+    const missingReq = fl.filter(f => f.required && imp.map[f.key] < 0);
+    const cnt = k => enriched.filter(r => r._flags[k]).length;
+    const derived = [];
+    if (cnt('bookYield')) derived.push(`Book yield will be estimated from book price for ${cnt('bookYield')} row(s).`);
+    if (cnt('bookPrice')) derived.push(`Book price will be calculated as Book Value / Par x 100 for ${cnt('bookPrice')} row(s).`);
+    if (cnt('bookValue')) derived.push(`Book value will be calculated as Par x Book Price / 100 for ${cnt('bookValue')} row(s).`);
+    if (cnt('marketPrice')) derived.push(`Market price will be calculated as Market Value / Par x 100 for ${cnt('marketPrice')} row(s).`);
+    const noY = enriched.filter(r => r.bookYield == null && !r.inactive).length;
+    if (noY) derived.push(`<span class="neg">${noY} row(s) will have no book yield (needs book yield, or book price/value plus coupon and maturity).</span>`);
+    const sheetNames = Object.keys(imp.sheets);
+    area.innerHTML = `
+      <section class="panel form">
+        <div class="panel-head"><h3>1. Match the columns</h3><div class="panel-tools">
+          ${sheetNames.length > 1 ? `<label class="inline">Sheet <select id="sheetSel">${sheetNames.map(n => `<option${n === imp.sheet ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></label>` : ''}
+          <label class="inline">Header row <input type="number" id="hRow" min="1" max="${rows.length}" value="${imp.hIdx + 1}" class="short"></label>
+        </div></div>
+        <p class="note">Columns were matched automatically. Fix anything that is wrong; your choices are remembered for this client. Fields left as "not in file" show N/A on the site.</p>
+        <table class="grid map"><thead><tr><th>Field</th><th>Column in file</th><th>First values</th></tr></thead><tbody>
+          ${fl.map(f => `<tr class="${f.required && imp.map[f.key] < 0 ? 'missing' : ''}"><td>${esc(f.label)}${f.required ? ' <span class="req">required</span>' : ''}${f.custom ? ' <span class="tag">custom</span>' : ''}</td>
+            <td><select data-f="${f.key}"><option value="-1">-- not in file --</option>${imp.headers.map((h, i) => `<option value="${i}"${imp.map[f.key] === i ? ' selected' : ''}>${Importer.colLetter(i)}: ${esc(h)}</option>`).join('')}</select></td>
+            <td class="muted small">${imp.map[f.key] >= 0 ? esc(samples(imp.map[f.key])) : ''}</td></tr>`).join('')}
+        </tbody></table>
+        <div class="addfield"><span>Need another field?</span><input id="cfLabel" placeholder="Field name"><select id="cfType"><option value="text">Text</option><option value="number">Number</option><option value="date">Date</option></select><button type="button" class="btn small" id="cfAdd">Add field</button></div>
+      </section>
+      <section class="panel form"><div class="panel-head"><h3>2. Confirm security types</h3></div>
+        <p class="note">Sector drives grouping, payment frequency defaults, and which holdings are treated as pay-down securities. Codes like "300" can be named once and are remembered for this client.</p>
+        <div id="typeEd">${typeEditorHtml(typeEntries(built.rows), imp.typeMap)}</div></section>
+      <section class="panel">
+        <div class="panel-head"><h3>3. Check and save</h3></div>
+        <div class="checks">
+          <div><b>${built.rows.length}</b> holdings found${built.skipped ? `; ${built.skipped} other row(s) skipped (totals, headings, blank CUSIPs)` : ''}.</div>
+          ${built.notes.map(n => `<div>${esc(n)}</div>`).join('')}
+          ${derived.map(n => `<div>${n}</div>`).join('')}
+          ${missingReq.length ? `<div class="neg">Required field(s) not matched: ${missingReq.map(f => esc(f.label)).join(', ')}.</div>` : ''}
+          ${!S.clientId ? '<div class="neg">Select or add a client above.</div>' : ''}
+        </div>
+        <div id="prev"></div>
+        <div class="actions"><button type="button" class="btn primary" id="saveImp"${missingReq.length || !S.clientId || !built.rows.length ? ' disabled' : ''}>Save portfolio for ${esc(client(S.clientId) ? client(S.clientId).name : '...')} as of ${FMT.date(imp.asOf)}</button>
+        <button type="button" class="btn" id="cancelImp">Cancel</button></div>
+      </section>`;
+    $$('select[data-f]', area).forEach(s => s.addEventListener('change', () => {
+      const i = +s.value;
+      if (i >= 0) Object.keys(imp.map).forEach(k => { if (k !== s.dataset.f && imp.map[k] === i) imp.map[k] = -1; });
+      imp.map[s.dataset.f] = i; drawMap();
+    }));
+    bindTypeEditor($('#typeEd', area), imp.typeMap, drawMap);
+    const ss = $('#sheetSel', area); if (ss) ss.addEventListener('change', () => { setSheet(ss.value); drawMap(); });
+    $('#hRow', area).addEventListener('change', e => { const v = Math.max(1, Math.min(rows.length, +e.target.value || 1)); imp.hIdx = v - 1; remap(); drawMap(); });
+    $('#cfAdd', area).addEventListener('click', async () => { const l = $('#cfLabel', area).value.trim(); if (!l) return; await addCustomField(l, $('#cfType', area).value); remap(); drawMap(); });
+    $('#cancelImp', area).addEventListener('click', () => { S.imp = null; render(); });
+    $('#saveImp', area).addEventListener('click', () => saveImport(built.rows));
+    $('#prev', area).appendChild(table({ title: 'Preview', cols: holdingCols(enriched, true), rows: enriched, maxHeight: 360, empty: 'No holdings found. Check the CUSIP column and header row.' }));
+  }
+  async function saveImport(rows) {
+    const imp = S.imp, c = client(S.clientId);
+    if (!imp.asOf) { toast('Enter the statement as-of date.', 'err'); return; }
+    const id = c.id + '|' + imp.asOf;
+    if (S.snaps.find(s => s.id === id) && !confirm(`${c.name} already has a portfolio as of ${FMT.date(imp.asOf)}. Replace it?`)) return;
+    const map = {}; Importer.fields().forEach(f => { map[f.key] = imp.map[f.key] >= 0 ? imp.headers[imp.map[f.key]] : ''; });
+    c.map = map; Object.values(imp.typeMap).forEach(t => { t.guessed = false; }); c.typeMap = imp.typeMap; await Store.put('clients', c);
+    await Store.put('snapshots', { id, clientId: c.id, asOf: imp.asOf, fileName: imp.fileName, importedAt: new Date().toISOString(), rows });
+    await Store.setSetting('lastClient', c.id);
+    S.imp = null; await reload(); S.clientId = c.id; S.snapId = id; S.view = 'dashboard'; S.tab = 'overview'; render();
+    toast(`Saved ${rows.length} holdings for ${c.name}.`);
+  }
+  async function addCustomField(label, type) {
+    const key = 'x_' + label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+    if (Importer.fields().some(f => f.key === key || f.label.toLowerCase() === label.toLowerCase())) { toast('That field already exists.', 'err'); return; }
+    S.customFields.push({ key, label, type }); await Store.setSetting('customFields', S.customFields); Importer.setCustomFields(S.customFields); S.cache.clear();
+    toast(`Added "${label}". Re-import older files if you want it filled in for them.`);
+  }
+
+  // ---------- settings ----------
+  function renderSettings(main) {
+    const c = client(S.clientId);
+    const allRows = c ? snapsFor(c.id).flatMap(s => s.rows) : [];
+    main.innerHTML = `
+      <div class="page-head"><div><h2>Settings</h2><div class="sub">All data is stored in this browser on this computer.</div></div></div>
+      <section class="panel"><div class="panel-head"><h3>Backup</h3></div>
+        <p class="note">Your data lives only in this browser. Export a backup regularly and save it to a secure company drive. Use Import backup to restore it or move to another computer.</p>
+        <div class="actions"><button type="button" class="btn primary" id="bkOut">Export backup</button>
+        <label class="btn">Import backup<input type="file" id="bkIn" accept=".json" hidden></label></div></section>
+      <section class="panel form"><div class="panel-head"><h3>Tax-equivalent yield</h3></div>
+        <div class="actions"><label class="inline">Federal tax rate <input type="number" id="taxRate" min="0" max="60" step="0.5" value="${esc(S.taxRate)}" class="short"> %</label></div>
+        <p class="note">TEY = book yield / (1 - tax rate) for tax-exempt holdings. Taxable holdings use book yield. TEFRA and cost-of-funds adjustments are not applied.</p></section>
+      <section class="panel form"><div class="panel-head"><h3>Security types${c ? ' - ' + esc(c.name) : ''}</h3></div>
+        ${c ? `<div id="typeEd2">${typeEditorHtml(typeEntries(allRows), c.typeMap || {})}</div>` : '<p class="na-block">Select a client first.</p>'}</section>
+      <section class="panel"><div class="panel-head"><h3>Extra fields</h3></div>
+        <p class="note">Add fields beyond the standard list. They appear on the Import screen and in the Holdings table.</p>
+        <table class="grid"><thead><tr><th>Field</th><th>Type</th><th></th></tr></thead><tbody>
+        ${S.customFields.length ? S.customFields.map((f, i) => `<tr><td>${esc(f.label)}</td><td>${esc(f.type)}</td><td class="num"><button type="button" class="btn small danger" data-delf="${i}">Remove</button></td></tr>`).join('') : '<tr><td colspan="3" class="empty">No extra fields.</td></tr>'}
+        </tbody></table>
+        <div class="addfield"><input id="cfLabel2" placeholder="Field name"><select id="cfType2"><option value="text">Text</option><option value="number">Number</option><option value="date">Date</option></select><button type="button" class="btn small" id="cfAdd2">Add field</button></div></section>
+      <section class="panel"><div class="panel-head"><h3>Clients and uploads</h3></div>
+        <table class="grid"><thead><tr><th>Client</th><th>Uploads (as-of dates)</th><th></th></tr></thead><tbody>
+        ${S.clients.length ? S.clients.map(cl => `<tr><td><input class="rename" data-c="${esc(cl.id)}" value="${esc(cl.name)}"></td><td>${snapsFor(cl.id).map(s => `<span class="chip">${FMT.date(s.asOf)} <button type="button" title="Delete this upload" data-dels="${esc(s.id)}">&times;</button></span>`).join(' ') || '<span class="muted">none</span>'}</td>
+          <td class="num"><button type="button" class="btn small danger" data-delc="${esc(cl.id)}">Delete client</button></td></tr>`).join('') : '<tr><td colspan="3" class="empty">No clients yet.</td></tr>'}
+        </tbody></table></section>`;
+    $('#bkOut').addEventListener('click', async () => { const d = await Store.exportAll(); download(`portfolio-monitor-backup-${todayIso()}.json`, new Blob([JSON.stringify(d)], { type: 'application/json' })); });
+    $('#bkIn').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try { const d = JSON.parse(await f.text()); const replace = confirm('OK = replace everything with this backup.\nCancel = merge it with what is already here.'); await Store.importAll(d, replace); await reload(); render(); toast('Backup imported.'); }
+      catch (err) { toast(err.message || 'Could not read backup.', 'err'); }
+    });
+    $('#taxRate').addEventListener('change', async e => { let v = parseFloat(e.target.value); if (!isFinite(v) || v < 0 || v >= 100) { toast('Enter a tax rate between 0 and 99.', 'err'); e.target.value = S.taxRate; return; } await Store.setSetting('taxRate', v); await reload(); toast('Tax rate saved.'); });
+    if (c) { c.typeMap = c.typeMap || {}; fillTypeGuesses(allRows, c.typeMap); bindTypeEditor($('#typeEd2'), c.typeMap, async () => { await Store.put('clients', c); S.cache.clear(); renderSettings($('#main')); toast('Saved.'); }); }
+    $('#cfAdd2').addEventListener('click', async () => { const l = $('#cfLabel2').value.trim(); if (!l) return; await addCustomField(l, $('#cfType2').value); render(); });
+    $$('[data-delf]').forEach(b => b.addEventListener('click', async () => { S.customFields.splice(+b.dataset.delf, 1); await Store.setSetting('customFields', S.customFields); await reload(); render(); }));
+    $$('.rename').forEach(inp => inp.addEventListener('change', async () => { const cl = client(inp.dataset.c); const v = inp.value.trim(); if (!v) { inp.value = cl.name; return; } cl.name = v; await Store.put('clients', cl); await reload(); renderTop(); toast('Renamed.'); }));
+    $$('[data-dels]').forEach(b => b.addEventListener('click', async () => { const s = S.snaps.find(x => x.id === b.dataset.dels); if (!confirm(`Delete the ${s.asOf} upload for ${client(s.clientId).name}?`)) return; await Store.del('snapshots', s.id); await reload(); render(); }));
+    $$('[data-delc]').forEach(b => b.addEventListener('click', async () => { const cl = client(b.dataset.delc); if (!confirm(`Delete ${cl.name} and all of its uploads? This cannot be undone.`)) return; for (const s of snapsFor(cl.id)) await Store.del('snapshots', s.id); await Store.del('clients', cl.id); await reload(); render(); }));
+  }
+
+  // ---------- startup ----------
+  async function init() {
+    try { await Store.open(); } catch (e) { $('#main').innerHTML = '<div class="empty-state"><h2>Storage is blocked</h2><p>This browser is blocking local storage. Use Microsoft Edge or Chrome, and do not use a private/InPrivate window.</p></div>'; return; }
+    await reload();
+    $$('.nav button').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; render(); }));
+    $('#clientSel').addEventListener('change', async e => { S.clientId = e.target.value; const l = snapsFor(S.clientId); S.snapId = l[0] ? l[0].id : null; await Store.setSetting('lastClient', S.clientId); if (S.view === 'import' && S.imp) { remap(); S.imp.typeMap = JSON.parse(JSON.stringify((client(S.clientId) || {}).typeMap || {})); } render(); });
+    $('#snapSel').addEventListener('change', e => { S.snapId = e.target.value; S.view = 'dashboard'; render(); });
+    if (!S.clients.length) S.view = 'import';
+    render();
+  }
+  return { init };
+})();
+document.addEventListener('DOMContentLoaded', App.init);
+
+</script>
+
+
+</body></html>
