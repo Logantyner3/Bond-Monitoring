@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Portfolio Monitor</title>
+  <style>
+:root {
+  --navy: #12284a; --bg: #f3f5f8; --panel: #fff; --line: #dde2ea; --text: #1d2430; --muted: #6b7686;
+  --accent: #1f5fa8; --pos: #1d7a46; --neg: #b3261e; --warn: #9a6200; --hl: #fff6db;
+  --c-mat: #1f5fa8; --c-likely: #d9822b; --c-call: #a596cf; --c-cpn: #5c9e6e;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 13px/1.45 "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); }
+.topbar { display: flex; align-items: center; gap: 24px; background: var(--navy); color: #fff; padding: 0 20px; height: 52px; position: sticky; top: 0; z-index: 10; }
+.brand { font-weight: 600; font-size: 15px; letter-spacing: .3px; white-space: nowrap; }
+.nav { display: flex; gap: 2px; }
+.nav button { background: none; border: 0; color: #c9d4e5; padding: 16px 14px; font: inherit; cursor: pointer; border-bottom: 3px solid transparent; }
+.nav button:hover { color: #fff; }
+.nav button.active { color: #fff; border-bottom-color: #6fa3e0; }
+.pickers { margin-left: auto; display: flex; gap: 14px; }
+.pickers label { color: #c9d4e5; font-size: 12px; }
+.pickers select { margin-left: 6px; min-width: 150px; }
+main { padding: 18px 20px 40px; max-width: 1600px; margin: 0 auto; }
+.foot { text-align: center; color: var(--muted); font-size: 11px; padding: 10px 0 24px; }
+select, input { font: inherit; padding: 5px 7px; border: 1px solid #b9c2cf; border-radius: 3px; background: #fff; color: var(--text); }
+input.short { width: 70px; }
+.btn { display: inline-block; font: inherit; padding: 6px 14px; border: 1px solid #b9c2cf; background: #fff; border-radius: 3px; cursor: pointer; color: var(--text); }
+.btn:hover { background: #eef2f7; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn.primary:hover { background: #184e8b; }
+.btn.small { padding: 3px 10px; font-size: 12px; }
+.btn.danger { color: var(--neg); }
+.page-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; }
+.page-head h2 { margin: 0; font-size: 20px; font-weight: 600; }
+.sub { color: var(--muted); font-size: 12px; margin-top: 2px; }
+.tabs { display: flex; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.tabs button { background: none; border: 0; padding: 8px 14px; font: inherit; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; }
+.tabs button.active { color: var(--navy); border-bottom-color: var(--accent); font-weight: 600; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.cards.inner { margin: 4px 0 8px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; }
+.card.c-mat { border-left: 4px solid var(--c-mat); } .card.c-likely { border-left: 4px solid var(--c-likely); } .card.c-call { border-left: 4px solid var(--c-call); }
+.card.c-cpn { border-left: 4px solid var(--c-cpn); } .card.c-soon { border-left: 4px solid var(--warn); } .card.c-nodate { border-left: 4px solid var(--neg); }
+.card .lbl { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: .4px; }
+.card .val { font-size: 18px; font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.card .sub { font-size: 11px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; margin-bottom: 14px; }
+.panel-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
+.panel-head h3 { margin: 0; font-size: 14px; font-weight: 600; color: var(--navy); }
+.panel-tools { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(520px, 1fr)); gap: 14px; }
+.two .panel { margin-bottom: 0; }
+.note { color: var(--muted); font-size: 12px; margin: 6px 0 8px; }
+.notes { background: #fbfcfe; border: 1px solid var(--line); border-left: 3px solid var(--warn); padding: 8px 12px; margin-bottom: 14px; font-size: 12px; }
+.notes div + div { margin-top: 3px; }
+.tscroll { overflow: auto; border: 1px solid var(--line); }
+table.grid { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums; }
+.grid th { position: sticky; top: 0; background: #eef1f6; text-align: left; font-weight: 600; font-size: 12px; padding: 6px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; cursor: pointer; user-select: none; z-index: 1; }
+.grid th.sorted { color: var(--accent); }
+.grid td { padding: 5px 8px; border-bottom: 1px solid #edf0f4; white-space: nowrap; }
+.grid tbody tr:nth-child(even) td { background: #fafbfd; }
+.grid tbody tr:hover td { background: #eef4fc; }
+.grid tr.click { cursor: pointer; }
+.grid tr.roll td { background: #fff9ec; }
+.grid tr.inactive td { color: #9aa3b0; }
+.grid tfoot td { font-weight: 600; background: #f3f5f8; border-top: 2px solid var(--line); position: sticky; bottom: 0; }
+.grid .num, .grid th.num { text-align: right; }
+.grid td.empty { text-align: center; color: var(--muted); padding: 18px; white-space: normal; }
+td.calc { font-style: italic; color: #4b5a70; }
+td.hl { background: var(--hl) !important; font-weight: 600; }
+td.link { color: var(--accent); font-weight: 600; }
+.neg { color: var(--neg); } .pos { color: var(--pos); } .warn, td.warn { color: var(--warn); }
+.muted { color: var(--muted); font-weight: normal; }
+.tag { display: inline-block; font-size: 11px; padding: 1px 6px; border-radius: 3px; background: #e7ecf3; color: var(--muted); font-weight: normal; }
+.tag.warn { background: #fdf0d5; color: var(--warn); }
+.st { display: inline-block; font-size: 11px; padding: 1px 7px; border-radius: 3px; font-weight: 600; }
+.st-likely { background: #fbe7d3; color: #8a4a0c; }
+.st-call { background: #ece8f7; color: #4d3f80; }
+.st-nodate { background: #fbe3e1; color: var(--neg); }
+.st-soon { background: #fdf0d5; color: var(--warn); }
+.st-matured { background: #e4e7ec; color: #4b5563; }
+.st-mat { background: #dfe9f6; color: #174a85; }
+.st-cpn { background: #e1f0e5; color: #2f6b3f; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .gl { stroke: #e6e9ef; }
+.chart .ax { font-size: 11px; fill: var(--muted); }
+.legend { display: flex; gap: 16px; flex-wrap: wrap; font-size: 12px; color: var(--muted); margin: 4px 0 0 78px; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+label.inline { flex-direction: row; align-items: center; gap: 6px; display: inline-flex; font-size: 12px; color: var(--muted); }
+label.chk { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
+.row3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin: 12px 0; }
+.drop { display: block !important; border: 2px dashed #b9c2cf; border-radius: 4px; padding: 26px; text-align: center; cursor: pointer; color: var(--text) !important; font-size: 13px !important; }
+.drop.over { border-color: var(--accent); background: #eef4fc; }
+.drop input { display: none; }
+.checks { font-size: 13px; margin-bottom: 6px; } .checks div { margin: 3px 0; }
+.actions { display: flex; gap: 10px; margin-top: 10px; align-items: center; }
+.empty-state { text-align: center; padding: 60px 20px; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; }
+.empty-state.small { padding: 30px; }
+.empty-state h2 { margin: 0 0 6px; font-weight: 600; }
+input.rename { width: 100%; max-width: 280px; }
+.na { color: #8a94a3; font-size: .92em; }
+.card .val .na { font-size: 16px; }
+.na-block { color: var(--muted); font-size: 12px; padding: 10px 2px; margin: 0; }
+.toast { position: fixed; right: 20px; bottom: 20px; padding: 10px 16px; border-radius: 4px; color: #fff; background: var(--pos); box-shadow: 0 2px 8px rgba(0,0,0,.2); z-index: 50; max-width: 520px; }
+.toast.err { background: var(--neg); }
+@media (max-width: 900px) { .topbar { flex-wrap: wrap; height: auto; padding: 8px 12px; gap: 8px; } .pickers { margin-left: 0; } .two { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">Portfolio Monitor</div>
+    <nav class="nav">
+      <button type="button" data-view="dashboard">Dashboard</button>
+      <button type="button" data-view="all">All Clients</button>
+      <button type="button" data-view="import">Import</button>
+      <button type="button" data-view="settings">Settings</button>
+    </nav>
+    <div class="pickers">
+      <label>Client <select id="clientSel"><option value="">No clients yet</option></select></label>
+      <label>Report <select id="snapSel"><option value="">No uploads</option></select></label>
+    </div>
+  </header>
+  <main id="main"></main>
+  <footer class="foot">Client data stays in this browser. Nothing is uploaded. Export a backup from Settings regularly.</footer>
+  <!-- Excel reader/writer. Loads from this repository first, then from the SheetJS site if needed. -->
+  <script src="xlsx.full.min.js"></script>
+  <script>window.XLSX || document.write('<script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"><\/script>');</script>
+  <script>
+/* calc.js - call and maturity monitoring logic. Runs only in this browser. */
+const Calc = (() => {
+  const DAY = 86400000;
+  const POOLS = new Set(['MBS', 'CMO', 'CMBS', 'SBA', 'ABS']);
+  function toDate(s) {
+    if (!s) return null;
+    const p = String(s).slice(0, 10).split('-').map(Number);
+    if (p.length !== 3 || p.some(isNaN)) return null;
+    return new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+  }
+  const iso = d => d ? d.toISOString().slice(0, 10) : null;
+  function addMonths(d, n) {
+    const y = d.getUTCFullYear(), m = d.getUTCMonth() + n, day = d.getUTCDate();
+    const last = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
+    return new Date(Date.UTC(y, m, Math.min(day, last)));
+  }
+  const addDays = (d, n) => new Date(d.getTime() + n * DAY);
+  const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+  // Sector from the Insight "Security Type" and "Sector 1" columns
+  function category(r) {
+    if (r.category) return r.category;
+    const t = String(r.secType || '').toLowerCase().trim(), s1 = String(r.sector1 || '').toUpperCase().trim(), d = String(r.description || '').toLowerCase();
+    if (t === 'municipal' || t.startsWith('muni')) return 'Municipal';
+    if (t.startsWith('government-other')) return 'Taxable Municipal';
+    if (/u\.?s\.? ?agy|agency/.test(t)) return 'Agency';
+    if (/u\.?s\.? ?(tsy|treas)|treasury/.test(t)) return 'Treasury';
+    if (/cmbs/.test(t)) return 'CMBS';
+    if (/cmo/.test(t)) return 'CMO';
+    if (/mbs/.test(t)) return 'MBS';
+    if (/^abs \(sb/.test(t)) return 'SBA';
+    if (/^abs/.test(t)) return 'ABS';
+    if (/^cd\b|certificate/.test(t) || s1 === 'MM') return 'CD';
+    if (['FIN', 'IND', 'UTIL', 'CORP'].includes(s1) || /corp|float/.test(t)) return 'Corporate';
+    if (/umbs|pool|fnma|fhlmc|gnma/.test(d)) return 'MBS';
+    if (/federal (home|farm)|fhlb|ffcb/.test(d)) return 'Agency';
+    if (r.state) return 'Municipal';
+    return 'Other';
+  }
+  function freqOf(v) {
+    if (typeof v === 'number' && [1, 2, 4, 12].includes(v)) return v;
+    const s = String(v == null ? '' : v).trim().toUpperCase();
+    if (!s) return null;
+    if (/^(MTH|MO|M|MONTHLY)$/.test(s)) return 12;
+    if (/^(QTR|Q|QUARTERLY)$/.test(s)) return 4;
+    if (/^(SA|S|SEMI|SEMIANNUAL)$/.test(s)) return 2;
+    if (/^(ANN|AN|A|ANNUAL)$/.test(s)) return 1;
+    return null;
+  }
+  // ctx: { ref: 'YYYY-MM-DD' (later of today and pricing date), taxRate, soonMonths }
+  function enrich(raw, ctx) {
+    const r = Object.assign({}, raw);
+    r._flags = {};
+    ['par', 'origFace', 'bookValue', 'bookPrice', 'marketValue', 'marketPrice', 'coupon', 'bookYield', 'callPrice', 'accrued', 'gainLoss', 'avgLife', 'duration', 'factor'].forEach(k => r[k] = num(r[k]));
+    if (r.bookValue != null && r.par) { r.bookPrice = r.bookValue / r.par * 100; r._flags.bookPrice = 'Book Value / Par x 100'; }
+    else if (r.bookValue == null && r.bookPrice != null && r.par != null) { r.bookValue = r.par * r.bookPrice / 100; r._flags.bookValue = 'Par x Book Price / 100'; }
+    if (r.marketPrice == null && r.marketValue != null && r.par) { r.marketPrice = r.marketValue / r.par * 100; r._flags.marketPrice = 'Market Value / Par x 100'; }
+    if (r.marketPrice != null && r.par != null) { r.marketValue = r.par * r.marketPrice / 100; r._flags.marketValue = 'Par x Price / 100'; }
+    r.category = category(r);
+    r.pool = POOLS.has(r.category);
+    r.freq = freqOf(r.payFreq) || (r.pool ? 12 : 2);
+    if (!freqOf(r.payFreq)) r._flags.freq = 'Not in report; default for ' + r.category;
+    if (r.factor == null && r.origFace && r.par != null && r.pool) r.factor = r.par / r.origFace;
+    if (!r.taxStatus) {
+      const fe = String(r.fedExempt || '').toUpperCase();
+      if (fe === 'Y') r.taxStatus = 'Tax-Exempt';
+      else if (fe === 'N') r.taxStatus = 'Taxable';
+      else { r.taxStatus = r.category === 'Municipal' ? 'Tax-Exempt' : 'Taxable'; r._flags.taxStatus = 'Assumed from sector'; }
+    }
+    const taxRate = ctx.taxRate != null ? ctx.taxRate : 21;
+    r.tey = r.bookYield == null ? null : (r.taxStatus === 'Tax-Exempt' ? r.bookYield / (1 - taxRate / 100) : r.bookYield);
+    r.gainLoss = (r.marketValue != null && r.bookValue != null) ? r.marketValue - r.bookValue : r.gainLoss;
+    // Dates and status
+    const ref = toDate(ctx.ref), mat = toDate(r.maturity), pref = toDate(r.prefDate), call = toDate(r.callDate);
+    r.prerefunded = !!(pref && mat && pref < mat);
+    const eff = r.prerefunded ? pref : mat;
+    r.effMaturity = iso(eff);
+    r.matured = !!(eff && ref && eff <= ref);
+    r.maturesSoon = !r.matured && !!(eff && ref && eff <= addMonths(ref, ctx.soonMonths || 3));
+    r.matStatus = r.matured ? 'Matured' : r.maturesSoon ? 'Matures Soon' : '';
+    r.paidOff = !(r.par > 0);
+    r.inactive = r.matured || r.paidOff;
+    r.markedCallable = /call/i.test(String(r.bondFeatures || '')) || /call/i.test(String(r.callType || ''));
+    r.callable = !!(call && eff && call < eff && !r.inactive && !r.prerefunded);
+    r.callableNow = r.callable && call <= ref;
+    r.likely = r.callable && r.marketPrice != null && r.marketPrice > 100;
+    r.callEvent = r.callable ? (r.callableNow ? ctx.ref : r.callDate) : null;
+    r.noCallDate = !r.callable && !r.inactive && !r.prerefunded && r.markedCallable && !call;
+    r.callStatus = r.callable ? (r.likely ? 'Likely Callable' : 'Callable') + (r.callableNow ? ' (callable now)' : '') : (r.noCallDate ? 'Callable \u2013 no date' : '');
+    r.yearsToMat = (eff && ref && !r.inactive) ? (eff - ref) / DAY / 365.25 : null;
+    r.ladderYear = r.inactive ? null : ((r.likely ? r.callEvent : r.effMaturity) || '').slice(0, 4) || null;
+    r.floating = /float|var|adj/i.test(String(r.couponType || ''));
+    return r;
+  }
+  // Regular coupon dates after "from" and on or before "to", anchored on the report's Coup Date (MM/DD)
+  function couponDates(r, from, to) {
+    const out = [];
+    if (!(r.coupon > 0) || !from || !to || to <= from) return out;
+    const step = 12 / r.freq;
+    if (!Number.isInteger(step)) return out;
+    let am, ad;
+    const m = String(r.couponDate || '').match(/^(\d{1,2})\/(\d{1,2})/);
+    if (m) { am = +m[1] - 1; ad = +m[2]; }
+    else { const md = toDate(r.effMaturity || r.maturity); if (!md) return out; am = md.getUTCMonth(); ad = md.getUTCDate(); }
+    const y = from.getUTCFullYear(), mo = from.getUTCMonth();
+    for (let k = 0; k < 600; k++) {
+      const mm = (mo + k) % 12, yy = y + Math.floor((mo + k) / 12);
+      if (new Date(Date.UTC(yy, mm, 1)) > to) break;
+      if ((((mm - am) % step) + step) % step !== 0) continue;
+      const last = new Date(Date.UTC(yy, mm + 1, 0)).getUTCDate();
+      const d = new Date(Date.UTC(yy, mm, Math.min(ad, last)));
+      if (d > from && d <= to) out.push(d);
+    }
+    return out;
+  }
+  function sum(rows, key) { let s = 0, any = false; rows.forEach(r => { const v = r[key]; if (v != null && isFinite(v)) { s += v; any = true; } }); return any ? s : null; }
+  function wavg(rows, valKey, wtFn) {
+    let s = 0, w = 0;
+    rows.forEach(r => { const v = r[valKey], wt = wtFn(r); if (v != null && wt != null && isFinite(v) && isFinite(wt) && wt > 0) { s += v * wt; w += wt; } });
+    return w ? s / w : null;
+  }
+  const bvW = r => r.bookValue != null ? r.bookValue : r.par;
+  const parW = r => r.par;
+  const mvW = r => r.marketValue != null ? r.marketValue : r.par;
+  const wBookYield = rows => wavg(rows, 'bookYield', bvW);
+  const parOf = list => list.reduce((a, r) => a + (r.par || 0), 0);
+  function summary(rows) {
+    const bv = sum(rows, 'bookValue'), gl = sum(rows, 'gainLoss');
+    const glBase = sum(rows.filter(r => r.gainLoss != null), 'bookValue');
+    const soon = rows.filter(r => r.maturesSoon), likely = rows.filter(r => r.likely), callable = rows.filter(r => r.callable && !r.likely), noDate = rows.filter(r => r.noCallDate);
+    return {
+      count: rows.length,
+      origFace: rows.some(r => r.origFace != null) ? sum(rows, 'origFace') : null,
+      par: sum(rows, 'par'), bookValue: bv, marketValue: sum(rows, 'marketValue'), gainLoss: gl,
+      gainLossPct: gl != null && glBase ? gl / glBase * 100 : null,
+      bookYield: wBookYield(rows), tey: wavg(rows, 'tey', bvW),
+      bookPrice: wavg(rows, 'bookPrice', parW), marketPrice: wavg(rows, 'marketPrice', parW),
+      coupon: wavg(rows, 'coupon', parW), yearsToMat: wavg(rows, 'yearsToMat', parW), duration: wavg(rows, 'duration', mvW),
+      soonCount: soon.length, soonPar: parOf(soon),
+      likelyCount: likely.length, likelyPar: parOf(likely),
+      callableCount: callable.length, callablePar: parOf(callable),
+      noDateCount: noDate.length, noDatePar: parOf(noDate),
+      nowCount: rows.filter(r => r.callableNow).length,
+      floatCount: rows.filter(r => r.floating).length,
+      noYieldCount: rows.filter(r => r.bookYield == null).length,
+      exemptPct: (() => { const b = sum(rows, 'bookValue'), e = sum(rows.filter(r => r.taxStatus === 'Tax-Exempt'), 'bookValue'); return b ? (e || 0) / b * 100 : null; })()
+    };
+  }
+  function groupBy(rows, key, blank = 'N/A') {
+    const m = new Map();
+    rows.forEach(r => { const k = (r[key] == null || r[key] === '') ? blank : String(r[key]).trim(); if (!m.has(k)) m.set(k, []); m.get(k).push(r); });
+    return [...m.entries()].map(([k, list]) => Object.assign({ group: k }, summary(list))).sort((a, b) => (b.par || 0) - (a.par || 0));
+  }
+  const hasField = (rows, key) => rows.some(r => r[key] != null && r[key] !== '');
+  // Calls and maturities inside the next "days" days. Maturity wins if a bond has both.
+  function events(rows, refIso, days) {
+    const end = addDays(toDate(refIso), days), out = [];
+    rows.forEach(r => {
+      if (r.inactive) return;
+      const eff = toDate(r.effMaturity);
+      if (eff && eff <= end) out.push({ r, type: r.prerefunded ? 'Maturity (pre-refunded)' : 'Maturity', status: r.matStatus || 'Maturity', date: r.effMaturity, rollOff: true });
+      else if (r.callable && toDate(r.callEvent) <= end) out.push({ r, type: r.likely ? 'Likely Callable' : 'Callable', status: r.callStatus, date: r.callDate, rollOff: r.likely });
+    });
+    return out.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  }
+  function windowTotals(rows, refIso, days) {
+    const ev = events(rows, refIso, days);
+    const p = f => ev.filter(f).reduce((a, e) => a + (e.r.par || 0), 0);
+    const c = f => ev.filter(f).length;
+    const isM = e => e.type.startsWith('Maturity');
+    return { maturing: p(isM), maturingCount: c(isM), likely: p(e => e.type === 'Likely Callable'), likelyCount: c(e => e.type === 'Likely Callable'), callable: p(e => e.type === 'Callable'), callableCount: c(e => e.type === 'Callable') };
+  }
+  // Roll off maturing bonds and Likely Callable bonds only. Callable bonds stay.
+  function yieldImpact(rows, refIso, days) {
+    const off = new Set(events(rows, refIso, days).filter(e => e.rollOff).map(e => e.r));
+    const offRows = rows.filter(r => off.has(r)), stay = rows.filter(r => !off.has(r));
+    const cur = wBookYield(rows), rem = wBookYield(stay);
+    return { current: cur, rollOffPar: parOf(offRows), rollOffYield: wBookYield(offRows), rollOffCount: offRows.length, remaining: rem, changeBp: (cur != null && rem != null && offRows.length) ? (rem - cur) * 100 : (offRows.length ? null : 0) };
+  }
+  // Monthly maturities and calls (plus coupons when asked) for the next "months" months, starting with the current month
+  function cashFlows(rows, refIso, months, withCoupons) {
+    const ref = toDate(refIso);
+    const start = new Date(Date.UTC(ref.getUTCFullYear(), ref.getUTCMonth(), 1));
+    const end = addMonths(start, months);
+    const lastDay = addDays(end, -1);
+    const buckets = [];
+    for (let i = 0; i < months; i++) buckets.push({ key: iso(addMonths(start, i)).slice(0, 7), maturities: 0, likely: 0, callable: 0, coupons: 0 });
+    const idx = new Map(buckets.map((b, i) => [b.key, i]));
+    const put = (d, k, v) => { const i = idx.get(iso(d).slice(0, 7)); if (i != null) buckets[i][k] += v; };
+    const detail = [];
+    rows.forEach(r => {
+      if (r.inactive || !(r.par > 0)) return;
+      const eff = toDate(r.effMaturity);
+      let cpnEnd = eff;
+      if (r.likely) {
+        const ce = toDate(r.callEvent);
+        if (ce < end) { put(ce, 'likely', r.par); detail.push({ r, type: 'Likely Callable', date: r.callEvent, amount: r.par, now: r.callableNow }); }
+        cpnEnd = ce;
+      } else {
+        if (eff && eff < end) { put(eff, 'maturities', r.par); detail.push({ r, type: r.prerefunded ? 'Maturity (pre-refunded)' : 'Maturity', date: r.effMaturity, amount: r.par }); }
+        if (r.callable) { const ce = toDate(r.callEvent); if (ce < end) { put(ce, 'callable', r.par); detail.push({ r, type: 'Callable', date: r.callEvent, amount: r.par, now: r.callableNow }); } }
+      }
+      if (withCoupons && cpnEnd && r.coupon > 0) {
+        const amt = r.par * r.coupon / 100 / r.freq;
+        couponDates(r, ref, cpnEnd < lastDay ? cpnEnd : lastDay).forEach(d => { put(d, 'coupons', amt); detail.push({ r, type: 'Coupon', date: iso(d), amount: amt }); });
+      }
+    });
+    let cum = 0;
+    buckets.forEach(b => { b.total = b.maturities + b.likely + (withCoupons ? b.coupons : 0); cum += b.total; b.cumulative = cum; });
+    const order = { 'Maturity': 0, 'Maturity (pre-refunded)': 0, 'Likely Callable': 1, 'Callable': 2, 'Coupon': 3 };
+    detail.sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0) || order[a.type] - order[b.type]);
+    return { buckets, detail };
+  }
+  // Par by year: maturity year, or call year for Likely Callable bonds
+  function ladder(rows) {
+    const live = rows.filter(r => !r.inactive), m = new Map();
+    live.forEach(r => { if (!r.ladderYear) return; if (!m.has(r.ladderYear)) m.set(r.ladderYear, []); m.get(r.ladderYear).push(r); });
+    const total = sum(live, 'par');
+    return [...m.entries()].sort((a, b) => a[0].localeCompare(b[0])).map(([y, list]) => ({
+      year: y, count: list.length, par: parOf(list), pct: total ? parOf(list) / total * 100 : null,
+      maturingPar: parOf(list.filter(r => !r.likely)), likelyPar: parOf(list.filter(r => r.likely)), bookYield: wBookYield(list)
+    }));
+  }
+  function byCusip(rows) {
+    const m = new Map();
+    rows.forEach(r => { const k = String(r.cusip || '').toUpperCase(); if (!k) return; if (!m.has(k)) m.set(k, { cusip: k, description: r.description, list: [] }); m.get(k).list.push(r); });
+    m.forEach(v => { v.par = sum(v.list, 'par'); v.bookYield = wBookYield(v.list); v.maturity = v.list[0].effMaturity || v.list[0].maturity; });
+    return m;
+  }
+  function compare(prevRows, curRows) {
+    const a = byCusip(prevRows), b = byCusip(curRows), out = [];
+    b.forEach((v, k) => {
+      if (!a.has(k)) out.push({ change: 'Added', cusip: k, description: v.description, maturity: v.maturity, prevPar: null, par: v.par, parChg: v.par, prevYield: null, bookYield: v.bookYield, yieldChgBp: null });
+      else {
+        const p = a.get(k), dp = (v.par || 0) - (p.par || 0), dy = (v.bookYield != null && p.bookYield != null) ? (v.bookYield - p.bookYield) * 100 : null;
+        if (Math.abs(dp) > 0.005 || (dy != null && Math.abs(dy) >= 0.5))
+          out.push({ change: dp < 0 ? 'Par decreased' : dp > 0 ? 'Par increased' : 'Yield changed', cusip: k, description: v.description, maturity: v.maturity, prevPar: p.par, par: v.par, parChg: dp, prevYield: p.bookYield, bookYield: v.bookYield, yieldChgBp: dy });
+      }
+    });
+    a.forEach((p, k) => { if (!b.has(k)) out.push({ change: 'Removed', cusip: k, description: p.description, maturity: p.maturity, prevPar: p.par, par: null, parChg: p.par != null ? -p.par : null, prevYield: p.bookYield, bookYield: null, yieldChgBp: null }); });
+    const order = { 'Added': 0, 'Removed': 1, 'Par decreased': 2, 'Par increased': 3, 'Yield changed': 4 };
+    return out.sort((x, y) => order[x.change] - order[y.change] || Math.abs(y.parChg || 0) - Math.abs(x.parChg || 0));
+  }
+  return { toDate, iso, addDays, addMonths, enrich, couponDates, summary, groupBy, hasField, events, windowTotals, yieldImpact, cashFlows, ladder, compare, wBookYield, sum, freqOf };
+})();
+if (typeof module !== 'undefined') module.exports = Calc;
+  </script>
+  <script>
+/* store.js - saves everything in this browser (IndexedDB). Nothing is sent anywhere. */
+const Store = (() => {
+  let db;
+  function open() {
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open('portfolio-monitor', 1);
+      req.onupgradeneeded = () => {
+        const d = req.result;
+        d.createObjectStore('clients', { keyPath: 'id' });
+        d.createObjectStore('snapshots', { keyPath: 'id' }).createIndex('clientId', 'clientId');
+        d.createObjectStore('settings', { keyPath: 'key' });
+      };
+      req.onsuccess = () => { db = req.result; resolve(); };
+      req.onerror = () => reject(req.error);
+    });
+  }
+  function run(storeName, mode, fn) {
+    return new Promise((resolve, reject) => {
+      const t = db.transaction(storeName, mode);
+      const req = fn(t.objectStore(storeName));
+      t.oncomplete = () => resolve(req && 'result' in req ? req.result : undefined);
+      t.onerror = () => reject(t.error);
+      t.onabort = () => reject(t.error || new Error('Save failed (storage may be full).'));
+    });
+  }
+  const getAll = s => run(s, 'readonly', st => st.getAll());
+  const get = (s, k) => run(s, 'readonly', st => st.get(k));
+  const put = (s, v) => run(s, 'readwrite', st => st.put(v));
+  const del = (s, k) => run(s, 'readwrite', st => st.delete(k));
+  const clear = s => run(s, 'readwrite', st => st.clear());
+  async function getSetting(key, fallback) { const r = await get('settings', key); return r ? r.value : fallback; }
+  const setSetting = (key, value) => put('settings', { key, value });
+  async function exportAll() {
+    return { app: 'portfolio-monitor', version: 2, exportedAt: new Date().toISOString(), clients: await getAll('clients'), snapshots: await getAll('snapshots'), settings: await getAll('settings') };
+  }
+  async function importAll(data, replace) {
+    if (!data || data.app !== 'portfolio-monitor') throw new Error('This is not a Portfolio Monitor backup file.');
+    if (replace) { await clear('clients'); await clear('snapshots'); await clear('settings'); }
+    for (const c of data.clients || []) await put('clients', c);
+    for (const s of data.snapshots || []) await put('snapshots', s);
+    for (const s of data.settings || []) await put('settings', s);
+  }
+  return { open, getAll, get, put, del, clear, getSetting, setSetting, exportAll, importAll };
+})();
+  </script>
+  <script>
+/* importer.js - reads the ICE/BondEdge Insight Custom Report. Fixed column mapping, no dropdowns. */
+const Importer = (() => {
+  // Field -> exact Insight column heading. Duplicate headings get " (2)" added.
+  const MAP = [
+    ['cusip', 'CUSIP9', 'text'], ['issuer', 'Issuer Name', 'text'], ['desc1', 'Description', 'text'], ['desc2', 'Description (2)', 'text'],
+    ['secType', 'Security Type', 'text'], ['sectors', 'Sectors', 'text'], ['bondFeatures', 'Bond Features', 'text'],
+    ['bookValue', 'Bk Value', 'number'], ['factor', 'Factor', 'number'], ['intent', 'FASB 115', 'text'],
+    ['sector1', 'Sector 1', 'text'], ['sector2', 'Sector 2', 'text'], ['sector3', 'Sector 3', 'text'], ['sector4', 'Sector 4', 'text'],
+    ['marketPrice', 'Price (Mkt)', 'number'], ['priceAlt', 'Price', 'number'], ['accrued', 'Accr Interest', 'number'], ['gainLossRpt', 'Gain/Loss', 'number'],
+    ['coupon', 'Coupon', 'number'], ['couponDate', 'Coup Date', 'text'], ['par', 'Par Value', 'number'], ['acqPrice', 'Acq Price', 'number'],
+    ['bookYield', 'Bk Yld', 'number'], ['maturity', 'Maturity', 'date'], ['callType', 'Call Type', 'text'], ['parCallDate', 'Par Call Date', 'date'],
+    ['callDate', 'Call Date', 'date'], ['callPrice', 'Call Price', 'number'], ['payFreq', 'Coup Freq', 'text'], ['couponType', 'Coupon Type', 'text'],
+    ['state', 'State', 'text'], ['prefDate', 'Pref Date', 'date'], ['avgLife', 'Avg Life', 'number'], ['duration', 'Eff Dur', 'number'],
+    ['sp', 'S&P', 'text'], ['moody', 'Mdys', 'text'], ['pricingDate', 'Pricing Date', 'date'], ['fedExempt', 'Fed Exempt', 'text'],
+    ['stateExempt', 'State Exempt', 'text'], ['origFace', 'Orig Face', 'number'], ['bookPriceRpt', 'Bk Price', 'number'], ['acqDate', 'Acq Date', 'date'],
+    ['creditEnhancer', 'Credit Enhancer', 'text'], ['issuer2', 'Issuer Name (2)', 'text']
+  ];
+  const REQUIRED = ['CUSIP9', 'Par Value', 'Bk Value', 'Maturity'];
+  const clean = s => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  function parseCSV(text) {
+    const rows = []; let row = [], cell = '', q = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+      else if (ch === '"') q = true;
+      else if (ch === ',') { row.push(cell); cell = ''; }
+      else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+      else cell += ch;
+    }
+    if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+    return rows;
+  }
+  async function readFile(file) {
+    const name = file.name.toLowerCase();
+    if (name.endsWith('.csv')) return [parseCSV(await file.text())];
+    if (typeof XLSX === 'undefined') throw new Error('The Excel reader (xlsx.full.min.js) did not load. Refresh the page with Ctrl+F5. If it still fails, check that xlsx.full.min.js is in the GitHub repository next to index.html.');
+    const wb = XLSX.read(await file.arrayBuffer(), { type: 'array', cellDates: true });
+    return wb.SheetNames.map(n => XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: null, blankrows: false }));
+  }
+  function toNumber(v) {
+    if (v == null || v === '') return null;
+    if (typeof v === 'number') return isFinite(v) ? v : null;
+    if (v instanceof Date) return null;
+    let s = String(v).trim(); if (!s || s === '-' || /^n\/?a$/i.test(s)) return null;
+    let neg = false;
+    if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+    s = s.replace(/[$,%\s]/g, '');
+    if (!/^[-+]?\d*\.?\d+(e[-+]?\d+)?$/i.test(s)) return null;
+    const x = parseFloat(s);
+    return isNaN(x) ? null : (neg ? -x : x);
+  }
+  const pad = n => String(n).padStart(2, '0');
+  const okDate = (y, m, d) => (y >= 1950 && y <= 2150 && m >= 1 && m <= 12 && d >= 1 && d <= 31) ? `${y}-${pad(m)}-${pad(d)}` : null;
+  function toIsoDate(v) {
+    if (v == null || v === '') return null;
+    if (v instanceof Date && !isNaN(v)) { const d = new Date(v.getTime() + 12 * 3600000); return okDate(d.getFullYear(), d.getMonth() + 1, d.getDate()); }
+    if (typeof v === 'number') { if (v > 20000 && v < 90000) return new Date(Date.UTC(1899, 11, 30) + Math.round(v) * 86400000).toISOString().slice(0, 10); return null; }
+    const s = String(v).trim();
+    let m = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})$/); if (m) { let y = +m[3]; if (y < 100) y += 2000; return okDate(y, +m[1], +m[2]); }
+    m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if (m) return okDate(+m[1], +m[2], +m[3]);
+    return null;
+  }
+  function normIntent(v) {
+    const s = clean(v); if (!s || /^n\/?a$/i.test(s)) return null; const u = s.toUpperCase();
+    if (u === 'A' || u === 'AFS' || u.startsWith('AVAIL')) return 'AFS';
+    if (u === 'H' || u === 'HTM' || u.startsWith('HELD')) return 'HTM';
+    if (u === 'T' || u.startsWith('TRAD')) return 'Trading';
+    return s;
+  }
+  const looksLikeCusip = s => /^[0-9A-Z*@#]{9}$/.test(s) && /\d/.test(s);
+  function findHeader(aoa) {
+    for (let i = 0; i < Math.min(aoa.length, 40); i++) {
+      const cells = (aoa[i] || []).map(clean);
+      if (cells.includes('CUSIP9') && cells.includes('Par Value') && cells.includes('Bk Value')) return i;
+    }
+    return -1;
+  }
+  function headersOf(row) {
+    const seen = {};
+    return (row || []).map((h, i) => { let t = clean(h) || ('Column ' + (i + 1)); seen[t] = (seen[t] || 0) + 1; return seen[t] > 1 ? `${t} (${seen[t]})` : t; });
+  }
+  // Returns { portfolio, pricingDate, rows, notes, totals, sums, missing }
+  function parseInsight(aoa) {
+    const hIdx = findHeader(aoa);
+    if (hIdx < 0) throw new Error('This file is not the Insight Custom Report layout. The site looks for the headings CUSIP9, Par Value, and Bk Value. Run the "Insight Custom Report Monitor" in ICE/BondEdge and import that Excel file.');
+    const headers = headersOf(aoa[hIdx]);
+    const col = {}; headers.forEach((h, i) => { if (!(h in col)) col[h] = i; });
+    const missing = REQUIRED.filter(h => !(h in col));
+    if (missing.length) throw new Error('The report is missing required column(s): ' + missing.join(', ') + '.');
+    const notes = [];
+    const optionalMissing = MAP.filter(([k, h]) => !(h in col) && !['issuer2', 'desc1'].includes(k)).map(m => m[1]);
+    if (optionalMissing.length) notes.push('Not in this report (shows N/A): ' + optionalMissing.join(', ') + '.');
+    let portfolio = null, pricingDate = null;
+    for (let i = 0; i < hIdx; i++) (aoa[i] || []).forEach(c => {
+      const s = clean(c);
+      let m = s.match(/^Portfolio:\s*(.+)$/i); if (m && !portfolio) portfolio = m[1].trim();
+      m = s.match(/^Pricing Date:\s*(.+)$/i); if (m && !pricingDate) pricingDate = toIsoDate(m[1].trim());
+    });
+    const mapped = new Set(MAP.map(m => col[m[1]]).filter(i => i != null));
+    const rows = [], odd = [];
+    let totals = null, skipped = 0;
+    for (let i = hIdx + 1; i < aoa.length; i++) {
+      const r = aoa[i] || [];
+      const id = clean(r[col['CUSIP9']]).toUpperCase();
+      const par = toNumber(r[col['Par Value']]);
+      if (!id || /^TOTAL/.test(id)) { if (par != null && toNumber(r[col['Bk Value']]) != null) totals = { par, bookValue: toNumber(r[col['Bk Value']]) }; else if (r.some(c => clean(c))) skipped++; continue; }
+      if (!looksLikeCusip(id)) { if (!(par > 0) || !toIsoDate(r[col['Maturity']])) { skipped++; continue; } odd.push(id); }
+      const h = { cusip: id };
+      MAP.forEach(([key, head, type]) => {
+        const c = col[head]; if (c == null || key === 'cusip') return;
+        const v = r[c];
+        let val;
+        if (type === 'number') val = toNumber(v);
+        else if (type === 'date') val = toIsoDate(v);
+        else { val = v instanceof Date ? `${pad(v.getMonth() + 1)}/${pad(v.getDate())}` : clean(v); if (!val || /^n\/?a$/i.test(val)) val = null; }
+        h[key] = val;
+      });
+      h.description = h.desc2 || h.desc1 || h.issuer2 || h.issuer || null;
+      if (h.marketPrice == null) h.marketPrice = h.priceAlt;
+      h.intent = normIntent(h.intent);
+      h.callPrice = h.callPrice || null;
+      const x = {};
+      headers.forEach((hd, c) => {
+        if (mapped.has(c) || c === col['Portfolio']) return;
+        const v = r[c]; if (v == null) return;
+        const s = v instanceof Date ? toIsoDate(v) : (typeof v === 'number' ? v : clean(v));
+        if (s === '' || s === 'N/A') return;
+        x[hd] = s;
+      });
+      h.x = x;
+      ['desc1', 'desc2', 'issuer2', 'priceAlt'].forEach(k => delete h[k]);
+      rows.push(h);
+    }
+    if (odd.length) notes.push(`${odd.length} holding(s) use an internal ID instead of a 9-character CUSIP and were included: ${odd.join(', ')}.`);
+    if (!pricingDate) { const c = {}; rows.forEach(r => { if (r.pricingDate) c[r.pricingDate] = (c[r.pricingDate] || 0) + 1; }); pricingDate = Object.keys(c).sort((a, b) => c[b] - c[a])[0] || null; }
+    const munis = rows.filter(r => String(r.secType || '').toLowerCase() === 'municipal');
+    if (munis.length && munis.every(r => String(r.fedExempt || '').toUpperCase() === 'N')) {
+      rows.forEach(r => { r.fedExempt = null; });
+      notes.push('Every municipal is marked Fed Exempt = N, which looks like a report setting. Tax status was set from the sector instead (Municipal = tax-exempt).');
+    }
+    const sums = { par: rows.reduce((a, r) => a + (r.par || 0), 0), bookValue: rows.reduce((a, r) => a + (r.bookValue || 0), 0) };
+    return { portfolio, pricingDate, rows, notes, totals, sums, skipped };
+  }
+  return { readFile, parseInsight, parseCSV, toNumber, toIsoDate, findHeader };
+})();
+if (typeof module !== 'undefined') module.exports = Importer;
+  </script>
+  <script>
+/* app.js - screens and user interaction */
+const App = (() => {
+  const S = { clients: [], snaps: [], clientId: null, snapId: null, view: 'dashboard', tab: 'overview', win: 90, showCoupons: false, showExtra: false, imp: null, taxRate: 21, staleDays: 45, cache: new Map() };
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  const NA = '<span class="na">N/A</span>';
+  const FREQ_NAMES = { 12: 'Monthly', 4: 'Quarterly', 2: 'Semiannual', 1: 'Annual' };
+  const COLORS = { mat: '#1f5fa8', likely: '#d9822b', call: '#a596cf', cpn: '#5c9e6e' };
+  // ---------- formatting (missing values show N/A, never 0) ----------
+  const nf = d => new Intl.NumberFormat('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const NF0 = nf(0), NF1 = nf(1), NF2 = nf(2), NF3 = nf(3), NF4 = nf(4);
+  const isNum = v => typeof v === 'number' && isFinite(v);
+  const wrap = fn => v => (v == null || v === '' || (typeof v === 'number' && !isFinite(v))) ? NA : fn(v);
+  function statusCls(v) {
+    const s = String(v);
+    if (s.startsWith('Likely')) return 'st-likely';
+    if (s.startsWith('Callable \u2013')) return 'st-nodate';
+    if (s.startsWith('Callable')) return 'st-call';
+    if (s === 'Matures Soon') return 'st-soon';
+    if (s === 'Matured') return 'st-matured';
+    if (s.startsWith('Maturity')) return 'st-mat';
+    if (s === 'Coupon') return 'st-cpn';
+    return '';
+  }
+  const FMT = {
+    text: wrap(v => esc(v)),
+    int: wrap(v => NF0.format(v)),
+    money: wrap(v => v < 0 ? '(' + NF0.format(-v) + ')' : NF0.format(v)),
+    money2: wrap(v => v < 0 ? '(' + NF2.format(-v) + ')' : NF2.format(v)),
+    cash: wrap(v => (v < 0 ? '-$' : '$') + NF0.format(Math.abs(v))),
+    price: wrap(v => NF3.format(v)),
+    pct: wrap(v => NF3.format(v)),
+    pctS: wrap(v => NF3.format(v) + '%'),
+    pct2: wrap(v => NF2.format(v) + '%'),
+    pct1: wrap(v => NF1.format(v) + '%'),
+    num2: wrap(v => NF2.format(v)),
+    bp: wrap(v => (v > 0 ? '+' : '') + NF1.format(v)),
+    factor: wrap(v => NF4.format(v)),
+    yrs: wrap(v => NF2.format(v)),
+    freq: wrap(v => FREQ_NAMES[v] || esc(v)),
+    status: v => (v == null || v === '') ? '' : `<span class="st ${statusCls(v)}">${esc(v)}</span>`,
+    date: wrap(v => { const [y, m, d] = String(v).split('-'); return d ? `${m}/${d}/${y}` : esc(v); }),
+    month: v => { const [y, m] = v.split('-'); return ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][+m - 1] + ' ' + y; }
+  };
+  const NUMERIC = new Set(['int', 'money', 'money2', 'cash', 'price', 'pct', 'pctS', 'pct2', 'pct1', 'num2', 'bp', 'factor', 'yrs']);
+  const todayIso = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+  const later = (a, b) => !a ? b : !b ? a : (a > b ? a : b);
+  const daysOld = isoD => isoD ? Math.round((Calc.toDate(todayIso()) - Calc.toDate(isoD)) / 86400000) : null;
+  const signCls = v => isNum(v) ? (v < 0 ? 'neg' : 'pos') : '';
+  function toast(msg, kind = 'ok') { const t = document.createElement('div'); t.className = 'toast ' + kind; t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 4000); }
+  function download(name, blob) { const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
+  const safeName = s => String(s).replace(/[^\w\- ]+/g, '').trim().replace(/\s+/g, '_');
+  // ---------- data ----------
+  async function reload() {
+    S.clients = (await Store.getAll('clients')).sort((a, b) => a.name.localeCompare(b.name));
+    S.snaps = await Store.getAll('snapshots');
+    S.taxRate = await Store.getSetting('taxRate', 21);
+    S.showCoupons = !!(await Store.getSetting('showCoupons', false));
+    S.cache.clear();
+    if (!S.clients.find(c => c.id === S.clientId)) S.clientId = (await Store.getSetting('lastClient', null)) || null;
+    if (!S.clients.find(c => c.id === S.clientId)) S.clientId = S.clients[0] ? S.clients[0].id : null;
+    const list = snapsFor(S.clientId);
+    if (!list.find(s => s.id === S.snapId)) S.snapId = list[0] ? list[0].id : null;
+  }
+  const client = id => S.clients.find(c => c.id === id);
+  const snapsFor = cid => S.snaps.filter(s => s.clientId === cid).sort((a, b) => b.asOf.localeCompare(a.asOf));
+  const curSnap = () => S.snaps.find(s => s.id === S.snapId) || null;
+  function prevSnap(snap) { const l = snapsFor(snap.clientId); const i = l.findIndex(s => s.id === snap.id); return l[i + 1] || null; }
+  const refFor = snap => later(todayIso(), snap.asOf);
+  function rowsOf(snap) {
+    if (!S.cache.has(snap.id)) S.cache.set(snap.id, snap.rows.map(r => Calc.enrich(r, { ref: refFor(snap), taxRate: S.taxRate })));
+    return S.cache.get(snap.id);
+  }
+  // ---------- table ----------
+  function table({ title, cols, rows, exportName, search = false, sortIdx = null, sortDir = 1, footer = null, note = '', empty = 'Nothing to show.', maxHeight = null, onRow = null, rowCls = null, tools = '' }) {
+    const el = document.createElement('section'); el.className = 'panel';
+    let q = '', si = sortIdx, sd = sortDir;
+    function view() {
+      let list = rows;
+      if (q) { const qq = q.toLowerCase(); list = list.filter(r => cols.some(c => { const v = c.get(r); return v != null && String(v).toLowerCase().includes(qq); })); }
+      if (si != null) { const c = cols[si]; list = list.slice().sort((a, b) => { const x = c.get(a), y = c.get(b); if (x == null && y == null) return 0; if (x == null || x === '') return 1; if (y == null || y === '') return -1; return (x < y ? -1 : x > y ? 1 : 0) * sd; }); }
+      return list;
+    }
+    function cell(c, r) {
+      const v = c.get(r), f = FMT[c.fmt || 'text'];
+      const cls = [NUMERIC.has(c.fmt) ? 'num' : '', (c.fmt === 'money' || c.fmt === 'bp') && isNum(v) && v < 0 ? 'neg' : '', c.cls ? c.cls(r) : ''].filter(Boolean).join(' ');
+      const tip = c.tip ? c.tip(r) : '';
+      return `<td class="${cls}"${tip ? ` title="${esc(tip)}"` : ''}>${f(v)}</td>`;
+    }
+    function draw() {
+      const list = view();
+      el.innerHTML = `
+        <div class="panel-head"><h3>${esc(title || '')}${rows.length ? ` <span class="muted">(${list.length}${list.length !== rows.length ? ' of ' + rows.length : ''})</span>` : ''}</h3>
+          <div class="panel-tools">${tools}${search ? `<input type="search" class="tsearch" placeholder="Search" value="${esc(q)}" aria-label="Search table">` : ''}${exportName ? '<button type="button" class="btn small texport">Export to Excel</button>' : ''}</div></div>
+        ${note ? `<p class="note">${note}</p>` : ''}
+        <div class="tscroll"${maxHeight ? ` style="max-height:${maxHeight}px"` : ''}><table class="grid">
+          <thead><tr>${cols.map((c, i) => `<th data-i="${i}" class="${NUMERIC.has(c.fmt) ? 'num' : ''}${si === i ? ' sorted' : ''}"${c.head ? ` title="${esc(c.head)}"` : ''}>${esc(c.label)}${si === i ? (sd > 0 ? ' &#9650;' : ' &#9660;') : ''}</th>`).join('')}</tr></thead>
+          <tbody>${list.length ? list.map((r, ri) => `<tr data-r="${ri}" class="${[onRow ? 'click' : '', rowCls ? rowCls(r) : ''].join(' ').trim()}">${cols.map(c => cell(c, r)).join('')}</tr>`).join('') : `<tr><td colspan="${cols.length}" class="empty">${esc(empty)}</td></tr>`}</tbody>
+          ${footer && list.length ? `<tfoot><tr>${footer(list).map((v, i) => `<td class="${NUMERIC.has(cols[i].fmt) ? 'num' : ''}">${i === 0 ? esc(v || '') : (v === undefined ? '' : FMT[cols[i].fmt || 'text'](v))}</td>`).join('')}</tr></tfoot>` : ''}
+        </table></div>`;
+      $$('th', el).forEach(th => th.addEventListener('click', () => { const i = +th.dataset.i; if (si === i) sd = -sd; else { si = i; sd = NUMERIC.has(cols[i].fmt) ? -1 : 1; } draw(); }));
+      const s = $('.tsearch', el);
+      if (s) s.addEventListener('input', () => { q = s.value; const pos = s.selectionStart; draw(); const n = $('.tsearch', el); n.focus(); n.setSelectionRange(pos, pos); });
+      const ex = $('.texport', el); if (ex) ex.addEventListener('click', () => exportRows(exportName, cols, view(), footer));
+      if (onRow) { const l = list; $$('tbody tr.click', el).forEach(tr => tr.addEventListener('click', () => onRow(l[+tr.dataset.r]))); }
+    }
+    draw();
+    return el;
+  }
+  function exportRows(name, cols, list, footer) {
+    const aoa = [cols.map(c => c.label)];
+    list.forEach(r => aoa.push(cols.map(c => { const v = c.get(r); if (v == null || v === '') return c.fmt === 'status' ? '' : 'N/A'; if (c.fmt === 'freq') return FREQ_NAMES[v] || v; if (c.fmt === 'date') { const d = Calc.toDate(v); return d ? new Date(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) : v; } return v; })));
+    if (footer) aoa.push(footer(list).map((v, i) => i === 0 ? v : (v === undefined ? null : v == null ? 'N/A' : v)));
+    const file = safeName(name) + '_' + todayIso();
+    if (typeof XLSX !== 'undefined') {
+      const ws = XLSX.utils.aoa_to_sheet(aoa, { cellDates: true, dateNF: 'mm/dd/yyyy' });
+      ws['!cols'] = cols.map(c => ({ wch: Math.max(10, Math.min(40, c.label.length + 4)) }));
+      const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'Data'); XLSX.writeFile(wb, file + '.xlsx');
+    } else {
+      const csv = aoa.map(r => r.map(v => { if (v instanceof Date) v = `${v.getMonth() + 1}/${v.getDate()}/${v.getFullYear()}`; const s = v == null ? '' : String(v); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; }).join(',')).join('\r\n');
+      download(file + '.csv', new Blob([csv], { type: 'text/csv' }));
+    }
+  }
+  // ---------- chart: one or more stacked bars per label, side by side ----------
+  function shortMoney(v) { if (v >= 1e9) return '$' + +(v / 1e9).toFixed(1) + 'B'; if (v >= 1e6) return '$' + +(v / 1e6).toFixed(1) + 'M'; if (v >= 1e3) return '$' + +(v / 1e3).toFixed(0) + 'K'; return '$' + v.toFixed(0); }
+  function barChart({ labels, stacks, height = 290 }) {
+    const W = 1200, H = height, L = 78, R = 12, T = 14, B = 46;
+    let max = 0;
+    stacks.forEach(st => labels.forEach((_, i) => { max = Math.max(max, st.reduce((a, s) => a + Math.max(0, s.values[i] || 0), 0)); }));
+    if (max <= 0) max = 1;
+    const mag = Math.pow(10, Math.floor(Math.log10(max))); let step = mag;
+    for (const s of [1, 2, 2.5, 5, 10]) { if (max / (s * mag) <= 5) { step = s * mag; break; } }
+    const top = Math.ceil(max / step) * step;
+    const pw = W - L - R, ph = H - T - B, slot = pw / Math.max(1, labels.length), gap = Math.min(12, slot * 0.25), bw = (slot - gap) / stacks.length;
+    const y = v => T + ph - v / top * ph;
+    let g = '';
+    for (let v = 0; v <= top + 1e-9; v += step) g += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" class="gl"/><text x="${L - 8}" y="${y(v) + 4}" class="ax" text-anchor="end">${esc(shortMoney(v))}</text>`;
+    const every = labels.length > 16 ? Math.ceil(labels.length / 12) : 1;
+    labels.forEach((lab, i) => {
+      stacks.forEach((st, si) => {
+        let base = 0; const x = L + i * slot + gap / 2 + si * bw;
+        st.forEach(s => {
+          const v = Math.max(0, s.values[i] || 0); if (!v) return;
+          g += `<rect x="${x.toFixed(1)}" y="${y(base + v).toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${(y(base) - y(base + v)).toFixed(1)}" fill="${s.color}"><title>${esc(lab)}&#10;${esc(s.name)}: $${NF0.format(v)}</title></rect>`;
+          base += v;
+        });
+      });
+      if (i % every === 0) g += `<text x="${(L + i * slot + slot / 2).toFixed(1)}" y="${H - B + 18}" class="ax" text-anchor="middle">${esc(lab)}</text>`;
+    });
+    const all = stacks.flat();
+    const legend = `<div class="legend">${all.map(s => `<span><i style="background:${s.color}"></i>${esc(s.name)}</span>`).join('')}</div>`;
+    return `<div class="chart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart">${g}</svg>${legend}</div>`;
+  }
+  // ---------- top bar ----------
+  function renderTop() {
+    $$('.nav button').forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+    $('#clientSel').innerHTML = S.clients.length ? S.clients.map(c => `<option value="${esc(c.id)}"${c.id === S.clientId ? ' selected' : ''}>${esc(c.name)}</option>`).join('') : '<option value="">No clients yet</option>';
+    const list = snapsFor(S.clientId);
+    $('#snapSel').innerHTML = list.length ? list.map(s => `<option value="${esc(s.id)}"${s.id === S.snapId ? ' selected' : ''}>Priced ${FMT.date(s.asOf)}</option>`).join('') : '<option value="">No uploads</option>';
+  }
+  function render() {
+    renderTop();
+    const main = $('#main'); main.innerHTML = '';
+    if (S.view === 'dashboard') renderDashboard(main);
+    else if (S.view === 'all') renderAll(main);
+    else if (S.view === 'import') renderImport(main);
+    else if (S.view === 'settings') renderSettings(main);
+  }
+  // ---------- shared ----------
+  function card(label, value, sub = '', cls = '') { return `<div class="card ${cls}"><div class="lbl">${esc(label)}</div><div class="val">${value}</div>${sub ? `<div class="sub">${sub}</div>` : ''}</div>`; }
+  function winSelect() { return `<label class="inline">Next <select class="winSel">${[30, 90, 180, 365].map(d => `<option value="${d}"${S.win === d ? ' selected' : ''}>${d} days</option>`).join('')}</select></label>`; }
+  function bindWin(root) { $$('.winSel', root).forEach(s => s.addEventListener('change', () => { S.win = +s.value; render(); })); }
+  const flagTip = k => r => r._flags[k] || '';
+  const flagCls = k => r => r._flags[k] ? 'calc' : '';
+  const nextCall = r => r.callable ? r.callDate : null;
+  function holdingCols(rows, extra) {
+    const has = k => Calc.hasField(rows, k);
+    const cols = [
+      { label: 'CUSIP', get: r => r.cusip },
+      { label: 'Description', get: r => r.description },
+      { label: 'Sector', get: r => r.category },
+      { label: 'Maturity Status', get: r => r.matStatus, fmt: 'status' },
+      { label: 'Call Status', get: r => r.callStatus, fmt: 'status' },
+      { label: 'Intent', get: r => r.intent },
+      { label: 'State', get: r => r.state },
+      { label: 'Orig Face', get: r => r.origFace, fmt: 'money' },
+      { label: 'Current Par', get: r => r.par, fmt: 'money' }
+    ];
+    if (rows.some(r => r.pool)) cols.push({ label: 'Factor', get: r => r.pool ? r.factor : null, fmt: 'factor' });
+    cols.push(
+      { label: 'Coupon', get: r => r.coupon, fmt: 'pct' },
+      { label: 'Pays', get: r => r.freq, fmt: 'freq', tip: flagTip('freq'), cls: flagCls('freq') },
+      { label: 'Coupon Date', get: r => r.couponDate },
+      { label: 'Maturity', get: r => r.maturity, fmt: 'date' }
+    );
+    if (has('prefDate')) cols.push({ label: 'Pre-refunded Date', get: r => r.prerefunded ? r.prefDate : null, fmt: 'date' });
+    cols.push(
+      { label: 'Next Call Date', get: nextCall, fmt: 'date' },
+      { label: 'Call Price', get: r => r.callable ? r.callPrice : null, fmt: 'price' },
+      { label: 'Call Type', get: r => r.callType },
+      { label: 'Book Price', get: r => r.bookPrice, fmt: 'price', tip: flagTip('bookPrice'), cls: flagCls('bookPrice') },
+      { label: 'Book Value', get: r => r.bookValue, fmt: 'money' },
+      { label: 'Book Yield', get: r => r.bookYield, fmt: 'pct' },
+      { label: 'TEY', head: `Tax-equivalent book yield at ${S.taxRate}%`, get: r => r.tey, fmt: 'pct', tip: flagTip('taxStatus'), cls: flagCls('taxStatus') },
+      { label: 'Tax', get: r => r.taxStatus, tip: flagTip('taxStatus'), cls: flagCls('taxStatus') },
+      { label: 'Mkt Price', get: r => r.marketPrice, fmt: 'price' },
+      { label: 'Market Value', get: r => r.marketValue, fmt: 'money', tip: flagTip('marketValue') },
+      { label: 'Gain/Loss', get: r => r.gainLoss, fmt: 'money' }
+    );
+    if (has('accrued')) cols.push({ label: 'Accrued Int', get: r => r.accrued, fmt: 'money2' });
+    if (has('duration')) cols.push({ label: 'Eff Dur', get: r => r.duration, fmt: 'yrs' });
+    if (has('avgLife')) cols.push({ label: 'Avg Life', get: r => r.avgLife, fmt: 'yrs' });
+    if (has('couponType')) cols.push({ label: 'Cpn Type', get: r => r.couponType, cls: r => r.floating ? 'warn' : '' });
+    if (has('bondFeatures')) cols.push({ label: 'Bond Features', get: r => r.bondFeatures });
+    if (has('moody')) cols.push({ label: "Moody's", get: r => r.moody });
+    if (has('sp')) cols.push({ label: 'S&P', get: r => r.sp });
+    if (extra) {
+      const keys = []; const seen = new Set();
+      rows.forEach(r => Object.keys(r.x || {}).forEach(k => { if (!seen.has(k)) { seen.add(k); keys.push(k); } }));
+      keys.forEach(k => cols.push({ label: k, get: r => (r.x || {})[k], fmt: rows.some(r => typeof (r.x || {})[k] === 'number') ? 'num2' : 'text' }));
+    }
+    return cols;
+  }
+  const SUM_LABELS = ['Orig Face', 'Current Par', 'Book Value', 'Market Value', 'Gain/Loss', 'Par', 'Accrued Int'];
+  function sumFooter(cols) {
+    return list => cols.map((c, i) => {
+      if (i === 0) return 'Total';
+      if (SUM_LABELS.includes(c.label)) return Calc.sum(list.map(r => ({ v: c.get(r) })), 'v');
+      if (c.label === 'Book Yield') return Calc.wBookYield(list);
+      return undefined;
+    });
+  }
+  // ---------- dashboard ----------
+  function renderDashboard(main) {
+    if (!S.clients.length || !curSnap()) {
+      main.innerHTML = `<div class="empty-state"><h2>No portfolio loaded</h2><p>${S.clients.length ? 'This client has no uploads yet.' : 'Import an Insight Custom Report to get started.'}</p><button type="button" class="btn primary" id="goImport">Import a portfolio</button></div>`;
+      $('#goImport').addEventListener('click', () => { S.view = 'import'; render(); });
+      return;
+    }
+    const snap = curSnap(), rows = rowsOf(snap), live = rows.filter(r => !r.inactive), sm = Calc.summary(live), c = client(snap.clientId);
+    const ref = refFor(snap), prev = prevSnap(snap), age = daysOld(snap.asOf);
+    const head = document.createElement('div'); head.className = 'page-head';
+    head.innerHTML = `
+      <div><h2>${esc(c.name)}</h2>
+      <div class="sub">Pricing date ${FMT.date(snap.asOf)} <span class="tag${age > S.staleDays ? ' warn' : ''}">${age} day${age === 1 ? '' : 's'} old${age > S.staleDays ? ' &mdash; data may be outdated' : ''}</span> &middot; ${esc(snap.fileName || '')} &middot; imported ${FMT.date(snap.importedAt.slice(0, 10))}</div></div>
+      <div class="tabs">${[['overview', 'Overview'], ['calls', 'Calls &amp; Maturities'], ['cash', 'Cash Flows'], ['holdings', 'Holdings'], ['changes', 'Changes']].map(([k, l]) => `<button type="button" data-tab="${k}" class="${S.tab === k ? 'active' : ''}">${l}</button>`).join('')}</div>`;
+    main.appendChild(head);
+    $$('.tabs button', head).forEach(b => b.addEventListener('click', () => { S.tab = b.dataset.tab; render(); }));
+    const body = document.createElement('div'); main.appendChild(body);
+    const notes = [];
+    if (age > S.staleDays) notes.push(`<b>Pricing is ${age} days old.</b> Prices, call status, and market values may be outdated. Import a new report.`);
+    const matured = rows.filter(r => r.matured).length;
+    if (matured) notes.push(`${matured} holding(s) have matured since the pricing date and are left out of totals (grey rows in Holdings).`);
+    if (sm.nowCount) notes.push(`${sm.nowCount} callable bond(s) have a call date that has already passed, so they can be called at any time. They show as "(callable now)" and are placed in the current month.`);
+    if (sm.noDateCount) notes.push(`<span class="neg">${sm.noDateCount} holding(s) ($${NF0.format(sm.noDatePar)} par) are marked callable in the report but have no call date.</span> They show as "Callable \u2013 no date" and are not in the call figures. Check the call schedule in BondEdge.`);
+    if (sm.floatCount) notes.push(`${sm.floatCount} holding(s) have a floating or variable coupon. Coupon projections use today's rate.`);
+    if (snap.source !== 'insight') notes.push('This statement was saved by an older version of the site. Re-import the Insight report for full detail.');
+    const noteHtml = notes.length ? `<div class="notes">${notes.map(n => `<div>${n}</div>`).join('')}</div>` : '';
+    if (S.tab === 'overview') renderOverview(body, { snap, rows, live, sm, c, ref, noteHtml });
+    if (S.tab === 'calls') renderCalls(body, { live, sm, c, ref, noteHtml });
+    if (S.tab === 'cash') renderCash(body, { live, c, ref });
+    if (S.tab === 'holdings') renderHoldings(body, { snap, rows, c, noteHtml });
+    if (S.tab === 'changes') renderChanges(body, { prev, live, sm, c, snap });
+  }
+  function renderOverview(body, { live, sm, c, ref, noteHtml }) {
+    const imp = Calc.yieldImpact(live, ref, S.win);
+    body.innerHTML = `
+      <div class="cards">
+        ${card('Holdings', FMT.int(sm.count))}
+        ${card('Current Par', FMT.cash(sm.par))}
+        ${card('Book Value', FMT.cash(sm.bookValue))}
+        ${card('Market Value', FMT.cash(sm.marketValue))}
+        ${card('Unrealized Gain/Loss', `<span class="${signCls(sm.gainLoss)}">${FMT.cash(sm.gainLoss)}</span>`, isNum(sm.gainLossPct) ? FMT.pct2(sm.gainLossPct) + ' of book' : '')}
+        ${card('Wtd Book Yield', FMT.pctS(sm.bookYield), 'weighted by book value')}
+        ${card('Wtd Tax-Equiv Yield', FMT.pctS(sm.tey), `at ${S.taxRate}% tax rate`)}
+        ${card('Wtd Book Price', FMT.price(sm.bookPrice))}
+        ${card('Wtd Coupon', FMT.pctS(sm.coupon))}
+        ${card('Duration', FMT.yrs(sm.duration), 'effective, weighted by market value')}
+      </div>
+      <div class="cards">
+        ${card('Matures Soon', FMT.cash(sm.soonPar), `${sm.soonCount} holding(s) within 3 months`, 'c-soon')}
+        ${card('Likely Callable', FMT.cash(sm.likelyPar), `${sm.likelyCount} holding(s), price above 100`, 'c-likely')}
+        ${card('Callable', FMT.cash(sm.callablePar), `${sm.callableCount} holding(s), price 100 or below`, 'c-call')}
+        ${sm.noDateCount ? card('Callable \u2013 no date', FMT.cash(sm.noDatePar), `${sm.noDateCount} holding(s)`, 'c-nodate') : ''}
+        ${card('Tax-Exempt Share', FMT.pct1(sm.exemptPct), 'of book value')}
+      </div>
+      ${noteHtml}
+      <section class="panel">
+        <div class="panel-head"><h3>Reinvestment outlook</h3><div class="panel-tools">${winSelect()}</div></div>
+        <div class="cards inner">
+          ${card('Par maturing or Likely Callable', FMT.cash(imp.rollOffPar), imp.rollOffCount + ' holding(s)')}
+          ${card('Yield on that par', FMT.pctS(imp.rollOffYield))}
+          ${card('Book yield today', FMT.pctS(imp.current))}
+          ${card('Book yield after roll-off', FMT.pctS(imp.remaining), isNum(imp.changeBp) ? `<span class="${signCls(imp.changeBp)}">${FMT.bp(imp.changeBp)} bp</span>` : '')}
+        </div>
+        <p class="note">Rolls off bonds maturing in the window and Likely Callable bonds (market price above 100) whose call date falls in the window or has passed. Callable bonds (price 100 or below) stay in.</p>
+      </section>
+      <div class="two" id="grp"></div>`;
+    bindWin(body);
+    const grp = $('#grp', body);
+    const gcols = name => [
+      { label: name, get: r => r.group },
+      { label: 'Count', get: r => r.count, fmt: 'int' },
+      { label: 'Par', get: r => r.par, fmt: 'money' },
+      { label: 'Book Value', get: r => r.bookValue, fmt: 'money' },
+      { label: 'Market Value', get: r => r.marketValue, fmt: 'money' },
+      { label: 'Gain/Loss', get: r => r.gainLoss, fmt: 'money' },
+      { label: 'Book Yield', get: r => r.bookYield, fmt: 'pct' },
+      { label: '% of Par', get: r => sm.par && r.par != null ? r.par / sm.par * 100 : null, fmt: 'pct1' }
+    ];
+    const gfoot = cols => list => cols.map((cc, i) => i === 0 ? 'Total' : cc.label === 'Count' ? list.reduce((a, r) => a + r.count, 0) : ['Par', 'Book Value', 'Market Value', 'Gain/Loss'].includes(cc.label) ? Calc.sum(list.map(r => ({ v: cc.get(r) })), 'v') : cc.label === 'Book Yield' ? sm.bookYield : undefined);
+    const group = (title, key, label) => {
+      if (!Calc.hasField(live, key)) { const p = document.createElement('section'); p.className = 'panel'; p.innerHTML = `<div class="panel-head"><h3>${esc(title)}</h3></div><p class="na-block">N/A &mdash; no ${esc(label)} information in this report.</p>`; grp.appendChild(p); return; }
+      const cols = gcols(label);
+      grp.appendChild(table({ title, cols, rows: Calc.groupBy(live, key), exportName: c.name + '_' + safeName(title), footer: gfoot(cols), maxHeight: 380 }));
+    };
+    group('By Sector', 'category', 'Sector');
+    group('By Intent / FASB', 'intent', 'Intent');
+    group('By Tax Status', 'taxStatus', 'Tax Status');
+    group('By State', 'state', 'State');
+  }
+  function renderCalls(body, { live, sm, c, ref, noteHtml }) {
+    const ev = Calc.events(live, ref, S.win), wt = Calc.windowTotals(live, ref, S.win), imp = Calc.yieldImpact(live, ref, S.win);
+    const top = document.createElement('section'); top.className = 'panel';
+    top.innerHTML = `<div class="panel-head"><h3>Window</h3><div class="panel-tools">${winSelect()}</div></div>
+      <div class="cards inner">
+        ${card('Maturing', FMT.cash(wt.maturing), wt.maturingCount + ' holding(s)', 'c-mat')}
+        ${card('Likely Callable', FMT.cash(wt.likely), wt.likelyCount + ' holding(s), price above 100', 'c-likely')}
+        ${card('Callable', FMT.cash(wt.callable), wt.callableCount + ' holding(s), price 100 or below', 'c-call')}
+        ${card('Yield change if rolled off', isNum(imp.changeBp) ? `<span class="${signCls(imp.changeBp)}">${FMT.bp(imp.changeBp)} bp</span>` : NA, isNum(imp.current) ? `${FMT.pctS(imp.current)} to ${FMT.pctS(imp.remaining)}` : '')}
+      </div>
+      <p class="note">Likely Callable = has a call date and market price above 100. Callable = has a call date and market price 100 or below. A call date that has passed means the bond can be called now. Maturities count bonds maturing in the window (pre-refunded bonds use the pre-refunded date).</p>`;
+    body.appendChild(top); bindWin(top);
+    if (noteHtml) body.insertAdjacentHTML('beforeend', noteHtml);
+    const ecols = [
+      { label: 'Event', get: e => e.type, fmt: 'status' },
+      { label: 'Status', get: e => e.type.startsWith('Maturity') ? e.r.matStatus : e.r.callStatus, fmt: 'status' },
+      { label: 'Event Date', get: e => e.date, fmt: 'date' },
+      { label: 'CUSIP', get: e => e.r.cusip },
+      { label: 'Description', get: e => e.r.description },
+      { label: 'Sector', get: e => e.r.category },
+      { label: 'Par', get: e => e.r.par, fmt: 'money' },
+      { label: 'Coupon', get: e => e.r.coupon, fmt: 'pct' },
+      { label: 'Maturity', get: e => e.r.effMaturity, fmt: 'date' },
+      { label: 'Next Call Date', get: e => nextCall(e.r), fmt: 'date' },
+      { label: 'Call Price', get: e => e.r.callable ? e.r.callPrice : null, fmt: 'price' },
+      { label: 'Book Yield', get: e => e.r.bookYield, fmt: 'pct' },
+      { label: 'Mkt Price', get: e => e.r.marketPrice, fmt: 'price' },
+      { label: 'Market Value', get: e => e.r.marketValue, fmt: 'money' }
+    ];
+    body.appendChild(table({ title: `Calls and maturities in the next ${S.win} days`, cols: ecols, rows: ev, exportName: c.name + '_calls_maturities_' + S.win + 'd', search: true, rowCls: e => e.rollOff ? 'roll' : '', footer: list => ecols.map((cc, i) => i === 0 ? 'Total' : ['Par', 'Market Value'].includes(cc.label) ? Calc.sum(list.map(e => ({ v: cc.get(e) })), 'v') : cc.label === 'Book Yield' ? Calc.wBookYield(list.map(e => e.r)) : undefined), empty: 'No calls or maturities in this window.' }));
+    const callRows = live.filter(r => r.callable || r.noCallDate);
+    const ccols = [
+      { label: 'Call Status', get: r => r.callStatus, fmt: 'status' },
+      { label: 'Next Call Date', get: nextCall, fmt: 'date' },
+      { label: 'CUSIP', get: r => r.cusip },
+      { label: 'Description', get: r => r.description },
+      { label: 'Sector', get: r => r.category },
+      { label: 'Par', get: r => r.par, fmt: 'money' },
+      { label: 'Coupon', get: r => r.coupon, fmt: 'pct' },
+      { label: 'Maturity', get: r => r.maturity, fmt: 'date' },
+      { label: 'Call Price', get: r => r.callable ? r.callPrice : null, fmt: 'price' },
+      { label: 'Call Type', get: r => r.callType },
+      { label: 'Mkt Price', get: r => r.marketPrice, fmt: 'price' },
+      { label: 'Book Price', get: r => r.bookPrice, fmt: 'price' },
+      { label: 'Book Yield', get: r => r.bookYield, fmt: 'pct' },
+      { label: 'Market Value', get: r => r.marketValue, fmt: 'money' }
+    ];
+    body.appendChild(table({ title: 'All callable holdings', cols: ccols, rows: callRows, exportName: c.name + '_callable_holdings', search: true, sortIdx: 1, sortDir: 1, maxHeight: 520, footer: list => ccols.map((cc, i) => i === 0 ? 'Total' : ['Par', 'Market Value'].includes(cc.label) ? Calc.sum(list.map(r => ({ v: cc.get(r) })), 'v') : cc.label === 'Book Yield' ? Calc.wBookYield(list) : undefined), empty: 'No callable holdings.' }));
+    const lad = Calc.ladder(live);
+    const lp = document.createElement('section'); lp.className = 'panel';
+    lp.innerHTML = `<div class="panel-head"><h3>Maturity ladder (par by year)</h3></div>${lad.length ? barChart({ labels: lad.map(l => l.year), stacks: [[{ name: 'Maturing', values: lad.map(l => l.maturingPar), color: COLORS.mat }, { name: 'Likely Callable (by call year)', values: lad.map(l => l.likelyPar), color: COLORS.likely }]] }) : '<p class="na-block">N/A &mdash; no maturity dates in this report.</p>'}`;
+    body.appendChild(lp);
+    const lcols = [
+      { label: 'Year', get: l => l.year },
+      { label: 'Holdings', get: l => l.count, fmt: 'int' },
+      { label: 'Maturing', get: l => l.maturingPar, fmt: 'money' },
+      { label: 'Likely Callable', get: l => l.likelyPar, fmt: 'money' },
+      { label: 'Par', get: l => l.par, fmt: 'money' },
+      { label: '% of Par', get: l => l.pct, fmt: 'pct1' },
+      { label: 'Book Yield', get: l => l.bookYield, fmt: 'pct' }
+    ];
+    body.appendChild(table({ title: 'Ladder detail', cols: lcols, rows: lad, exportName: c.name + '_maturity_ladder', note: 'Bonds are placed by maturity year (pre-refunded date if pre-refunded). Likely Callable bonds are placed by call year. Mortgage-backed and other pay-down securities are placed by final maturity; pay-downs are not projected.', footer: list => lcols.map((cc, i) => i === 0 ? 'Total' : ['Holdings', 'Maturing', 'Likely Callable', 'Par'].includes(cc.label) ? list.reduce((a, l) => a + (cc.get(l) || 0), 0) : cc.label === 'Book Yield' ? sm.bookYield : undefined) }));
+  }
+  function renderCash(body, { live, c, ref }) {
+    const on = S.showCoupons;
+    const { buckets: cf, detail } = Calc.cashFlows(live, ref, 24, on);
+    const s = (k, n) => cf.slice(0, n).reduce((a, b) => a + (b[k] || 0), 0);
+    const p = document.createElement('section'); p.className = 'panel';
+    p.innerHTML = `<div class="panel-head"><h3>Maturities and calls &mdash; next 24 months</h3>
+        <div class="panel-tools"><button type="button" class="btn${on ? ' primary' : ''}" id="cpnToggle" aria-pressed="${on}">${on ? 'Hide coupons' : 'Show coupons'}</button></div></div>
+      <div class="cards inner">
+        ${card('Maturities (12 mo)', FMT.cash(s('maturities', 12)), '24 mo: ' + FMT.cash(s('maturities', 24)), 'c-mat')}
+        ${card('Likely Callable (12 mo)', FMT.cash(s('likely', 12)), '24 mo: ' + FMT.cash(s('likely', 24)), 'c-likely')}
+        ${card('Callable (12 mo)', FMT.cash(s('callable', 12)), '24 mo: ' + FMT.cash(s('callable', 24)) + ' &middot; not in total', 'c-call')}
+        ${on ? card('Coupons (12 mo)', FMT.cash(s('coupons', 12)), '24 mo: ' + FMT.cash(s('coupons', 24)), 'c-cpn') : ''}
+        ${card('Total (12 mo)', FMT.cash(s('total', 12)), '24 mo: ' + FMT.cash(s('total', 24)))}
+      </div>
+      ${barChart({ labels: cf.map(b => FMT.month(b.key)), stacks: [[{ name: 'Maturities', values: cf.map(b => b.maturities), color: COLORS.mat }, { name: 'Likely Callable', values: cf.map(b => b.likely), color: COLORS.likely }].concat(on ? [{ name: 'Coupons', values: cf.map(b => b.coupons), color: COLORS.cpn }] : []), [{ name: 'Callable (possible, not in total)', values: cf.map(b => b.callable), color: COLORS.call }]] })}
+      <p class="note">Left bar: maturities and Likely Callable bonds${on ? ', plus coupons' : ''}. Right bar: Callable bonds at their next call date (price 100 or below, so less likely to be called). "Callable now" bonds are placed in the current month. No mortgage-backed pay-downs are projected; pools show only at final maturity.${on ? ' Coupons = current par x coupon rate, paid on the report\'s coupon schedule; they stop at maturity, or at the call date for Likely Callable bonds.' : ''}</p>`;
+    body.appendChild(p);
+    $('#cpnToggle', p).addEventListener('click', async () => { S.showCoupons = !S.showCoupons; await Store.setSetting('showCoupons', S.showCoupons); render(); });
+    const mcols = [
+      { label: 'Month', get: b => FMT.month(b.key) },
+      { label: 'Maturities', get: b => b.maturities, fmt: 'money' },
+      { label: 'Likely Callable', get: b => b.likely, fmt: 'money' }
+    ].concat(on ? [{ label: 'Coupons', get: b => b.coupons, fmt: 'money' }] : []).concat([
+      { label: 'Total', head: on ? 'Maturities + Likely Callable + Coupons' : 'Maturities + Likely Callable', get: b => b.total, fmt: 'money' },
+      { label: 'Cumulative', get: b => b.cumulative, fmt: 'money' },
+      { label: 'Callable (not in total)', get: b => b.callable, fmt: 'money' }
+    ]);
+    body.appendChild(table({ title: 'Monthly detail', cols: mcols, rows: cf, exportName: c.name + '_cash_flows_24m' + (on ? '_with_coupons' : ''), footer: list => mcols.map((cc, i) => i === 0 ? 'Total' : cc.label === 'Cumulative' ? undefined : Calc.sum(list.map(b => ({ v: cc.get(b) })), 'v')) }));
+    const dcols = [
+      { label: 'Event', get: d => d.type + (d.now ? ' (callable now)' : ''), fmt: 'status' },
+      { label: 'Event Date', get: d => d.date, fmt: 'date' },
+      { label: 'CUSIP', get: d => d.r.cusip },
+      { label: 'Description', get: d => d.r.description },
+      { label: 'Sector', get: d => d.r.category },
+      { label: 'Par / Amount', get: d => d.amount, fmt: 'money' },
+      { label: 'Coupon', get: d => d.r.coupon, fmt: 'pct' },
+      { label: 'Maturity', get: d => d.r.effMaturity, fmt: 'date' },
+      { label: 'Next Call Date', get: d => nextCall(d.r), fmt: 'date' },
+      { label: 'Mkt Price', get: d => d.r.marketPrice, fmt: 'price' },
+      { label: 'Book Yield', get: d => d.r.bookYield, fmt: 'pct' }
+    ];
+    body.appendChild(table({ title: 'Event detail', cols: dcols, rows: detail, exportName: c.name + '_cash_flow_events' + (on ? '_with_coupons' : ''), search: true, maxHeight: 520, note: 'Total row counts Maturities, Likely Callable' + (on ? ', and Coupons' : '') + '. Callable amounts are listed but not added to the total.', footer: list => dcols.map((cc, i) => i === 0 ? 'Total' : cc.label === 'Par / Amount' ? list.filter(d => d.type !== 'Callable').reduce((a, d) => a + d.amount, 0) : undefined), empty: 'No maturities or calls in the next 24 months.' }));
+  }
+  function renderHoldings(body, { snap, rows, c, noteHtml }) {
+    if (noteHtml) body.insertAdjacentHTML('beforeend', noteHtml);
+    const hasExtra = rows.some(r => r.x && Object.keys(r.x).length);
+    const hc = holdingCols(rows, S.showExtra);
+    const tools = hasExtra ? `<label class="chk"><input type="checkbox" id="showExtra"${S.showExtra ? ' checked' : ''}> Show all report columns</label>` : '';
+    const t = table({ title: 'Holdings', cols: hc, rows, exportName: c.name + '_holdings_' + snap.asOf, search: true, tools, sortIdx: hc.findIndex(x => x.label === 'Maturity'), sortDir: 1, footer: list => sumFooter(hc)(list.filter(r => !r.inactive)), maxHeight: 640, rowCls: r => r.inactive ? 'inactive' : '', note: 'Book Price = Book Value / Par x 100. Market Value = Par x Price / 100. Grey rows have matured and are not in totals. Italic values were calculated or assumed (hover for detail).' });
+    body.appendChild(t);
+    const cb = $('#showExtra', t); if (cb) cb.addEventListener('change', e => { S.showExtra = e.target.checked; render(); });
+  }
+  function renderChanges(body, { prev, live, sm, c, snap }) {
+    if (!prev) { body.innerHTML = `<div class="empty-state small"><p>This is the first upload for ${esc(c.name)}. Changes will show after the next report is imported.</p></div>`; return; }
+    const pr = rowsOf(prev).filter(r => !r.inactive), ch = Calc.compare(pr, live), ps = Calc.summary(pr);
+    const d = (a, b) => (isNum(a) && isNum(b)) ? b - a : null;
+    const dy = d(ps.bookYield, sm.bookYield);
+    body.innerHTML = `<div class="cards">
+      ${card('Compared to', 'Priced ' + FMT.date(prev.asOf))}
+      ${card('Current par change', `<span class="${signCls(d(ps.par, sm.par))}">${FMT.cash(d(ps.par, sm.par))}</span>`)}
+      ${card('Book value change', `<span class="${signCls(d(ps.bookValue, sm.bookValue))}">${FMT.cash(d(ps.bookValue, sm.bookValue))}</span>`)}
+      ${card('Book yield change', isNum(dy) ? `<span class="${signCls(dy)}">${FMT.bp(dy * 100)} bp</span>` : NA, isNum(dy) ? `${FMT.pctS(ps.bookYield)} to ${FMT.pctS(sm.bookYield)}` : '')}
+      ${card('Added / Removed', `${ch.filter(x => x.change === 'Added').length} / ${ch.filter(x => x.change === 'Removed').length}`)}
+    </div>`;
+    const kc = [
+      { label: 'Change', get: x => x.change, cls: x => x.change === 'Added' ? 'pos' : x.change === 'Removed' ? 'neg' : '' },
+      { label: 'CUSIP', get: x => x.cusip },
+      { label: 'Description', get: x => x.description },
+      { label: 'Maturity', get: x => x.maturity, fmt: 'date' },
+      { label: 'Prior Par', get: x => x.prevPar, fmt: 'money' },
+      { label: 'Current Par', get: x => x.par, fmt: 'money' },
+      { label: 'Par Change', get: x => x.parChg, fmt: 'money' },
+      { label: 'Prior Book Yield', get: x => x.prevYield, fmt: 'pct' },
+      { label: 'Book Yield', get: x => x.bookYield, fmt: 'pct' },
+      { label: 'Yield Chg (bp)', get: x => x.yieldChgBp, fmt: 'bp' }
+    ];
+    body.appendChild(table({ title: 'Position changes', cols: kc, rows: ch, exportName: c.name + '_changes_' + snap.asOf, search: true, empty: 'No position changes.', note: 'Removed = sold, matured, called, or not on the new report. Par decreased on a mortgage-backed security is normally a pay-down.' }));
+  }
+  // ---------- all clients ----------
+  function renderAll(main) {
+    const data = S.clients.map(c => {
+      const sn = snapsFor(c.id)[0];
+      if (!sn) return { c, sn: null };
+      const ref = refFor(sn), live = rowsOf(sn).filter(r => !r.inactive), sm = Calc.summary(live), wt = Calc.windowTotals(live, ref, S.win), imp = Calc.yieldImpact(live, ref, S.win);
+      return { c, sn, sm, wt, imp, age: daysOld(sn.asOf), reinvest: wt.maturing + wt.likely };
+    });
+    const head = document.createElement('div'); head.className = 'page-head';
+    head.innerHTML = `<div><h2>All clients</h2><div class="sub">Latest report for each client, sorted by Maturing + Likely Callable in the window.</div></div><div>${winSelect()}</div>`;
+    main.appendChild(head); bindWin(head);
+    const wd = data.filter(d => d.sn);
+    const tot = k => wd.length ? Calc.sum(wd.map(d => ({ v: k(d) })), 'v') : null;
+    main.insertAdjacentHTML('beforeend', `<div class="cards">${card('Clients', FMT.int(S.clients.length), wd.length + ' with data')}${card('Total par monitored', FMT.cash(tot(d => d.sm.par)))}${card(`Maturing (${S.win}d)`, FMT.cash(tot(d => d.wt.maturing)), '', 'c-mat')}${card(`Likely Callable (${S.win}d)`, FMT.cash(tot(d => d.wt.likely)), '', 'c-likely')}${card(`Callable (${S.win}d)`, FMT.cash(tot(d => d.wt.callable)), '', 'c-call')}${card(`Reports over ${S.staleDays} days old`, FMT.int(wd.length ? wd.filter(d => d.age > S.staleDays).length : null))}</div>`);
+    const g = f => d => d.sm ? f(d) : null;
+    const cols = [
+      { label: 'Client', get: d => d.c.name, cls: () => 'link' },
+      { label: 'Pricing Date', get: d => d.sn ? d.sn.asOf : null, fmt: 'date', cls: d => d.age > S.staleDays ? 'warn' : '', tip: d => d.age != null ? d.age + ' days old' : '' },
+      { label: 'Holdings', get: g(d => d.sm.count), fmt: 'int' },
+      { label: 'Current Par', get: g(d => d.sm.par), fmt: 'money' },
+      { label: 'Book Value', get: g(d => d.sm.bookValue), fmt: 'money' },
+      { label: 'Market Value', get: g(d => d.sm.marketValue), fmt: 'money' },
+      { label: 'Book Yield', get: g(d => d.sm.bookYield), fmt: 'pct' },
+      { label: 'TEY', get: g(d => d.sm.tey), fmt: 'pct' },
+      { label: `Maturing ${S.win}d`, get: g(d => d.wt.maturing), fmt: 'money' },
+      { label: `Likely Callable ${S.win}d`, get: g(d => d.wt.likely), fmt: 'money' },
+      { label: `Callable ${S.win}d`, get: g(d => d.wt.callable), fmt: 'money' },
+      { label: 'Maturing + Likely', get: g(d => d.reinvest), fmt: 'money', cls: () => 'hl' },
+      { label: 'Yield After', get: g(d => d.imp.remaining), fmt: 'pct' },
+      { label: 'Chg (bp)', get: g(d => d.imp.changeBp), fmt: 'bp' }
+    ];
+    main.appendChild(table({ title: 'Clients', cols, rows: data, exportName: 'all_clients_' + S.win + 'd', search: true, sortIdx: 11, sortDir: -1, footer: list => cols.map((cc, i) => i === 0 ? 'Total' : ['Holdings', 'Current Par', 'Book Value', 'Market Value', `Maturing ${S.win}d`, `Likely Callable ${S.win}d`, `Callable ${S.win}d`, 'Maturing + Likely'].includes(cc.label) ? Calc.sum(list.map(d => ({ v: cc.get(d) })), 'v') : undefined), empty: 'No clients yet. Use Import to add one.', onRow: d => { S.clientId = d.c.id; S.snapId = d.sn ? d.sn.id : null; S.view = 'dashboard'; S.tab = 'overview'; Store.setSetting('lastClient', d.c.id); render(); } }));
+  }
+  // ---------- import ----------
+  function renderImport(main) {
+    const imp = S.imp;
+    main.innerHTML = `
+      <div class="page-head"><div><h2>Import a portfolio</h2><div class="sub">The file is read in this browser only. Nothing is uploaded anywhere.</div></div></div>
+      <section class="panel form">
+        <label class="drop" id="drop"><input type="file" id="file" accept=".xlsx,.xls,.xlsm,.csv">
+          <span>${imp ? `<b>${esc(imp.fileName)}</b> loaded. Choose another file to replace it.` : '<b>Choose the Insight Custom Report</b> or drag it here (.xlsx)'}</span></label>
+        <p class="note">Expected file: ICE/BondEdge "Insight Custom Report Monitor" export. Columns are matched automatically; there is nothing to map.</p>
+      </section>
+      <div id="impArea"></div>`;
+    const fi = $('#file'), drop = $('#drop');
+    fi.addEventListener('change', () => fi.files[0] && loadFile(fi.files[0]));
+    ['dragover', 'dragenter'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', e => { const f = e.dataTransfer.files[0]; if (f) loadFile(f); });
+    if (imp) drawImport();
+  }
+  const suggestName = p => p ? String(p).replace(/^[A-Z]?\d+\s*-\s*/i, '').trim() || p : '';
+  async function loadFile(file) {
+    try {
+      const sheets = await Importer.readFile(file);
+      let res = null, err = null;
+      for (const aoa of sheets) { try { res = Importer.parseInsight(aoa); break; } catch (e) { err = e; } }
+      if (!res) throw err || new Error('No data found in that file.');
+      if (!res.rows.length) throw new Error('No holdings were found under the CUSIP9 heading.');
+      const match = S.clients.find(c => res.portfolio && c.portfolio === res.portfolio) || S.clients.find(c => c.name.toLowerCase() === suggestName(res.portfolio).toLowerCase());
+      S.imp = Object.assign(res, { fileName: file.name, clientId: match ? match.id : '', newName: suggestName(res.portfolio), asOf: res.pricingDate || todayIso() });
+      render();
+    } catch (e) { console.error(e); toast(e.message || 'Could not read that file.', 'err'); }
+  }
+  function drawImport() {
+    const imp = S.imp, area = $('#impArea');
+    const ref = later(todayIso(), imp.asOf);
+    const enriched = imp.rows.map(r => Calc.enrich(r, { ref, taxRate: S.taxRate }));
+    const live = enriched.filter(r => !r.inactive), sm = Calc.summary(live);
+    const age = daysOld(imp.pricingDate);
+    const recon = (label, a, b) => b == null ? `<div>${label}: ${FMT.cash(a)} <span class="muted">(no total row in report to compare)</span></div>` : Math.abs(a - b) < 1 ? `<div class="pos">&#10003; ${label} ${FMT.cash(a)} matches the report total.</div>` : `<div class="neg">${label} ${FMT.cash(a)} does not match the report total ${FMT.cash(b)} (difference ${FMT.cash(a - b)}).</div>`;
+    area.innerHTML = `
+      <section class="panel form">
+        <div class="panel-head"><h3>Report check</h3></div>
+        <div class="checks">
+          <div>ICE/BondEdge Insight report${imp.portfolio ? ` for <b>${esc(imp.portfolio)}</b>` : ''}.</div>
+          <div>Pricing date: <b>${FMT.date(imp.pricingDate)}</b>${age != null ? ` <span class="tag${age > S.staleDays ? ' warn' : ''}">${age} days old</span>` : ''}</div>
+          <div><b>${imp.rows.length}</b> holdings found${imp.skipped ? `; ${imp.skipped} other row(s) skipped` : ''}.</div>
+          ${recon('Par', imp.sums.par, imp.totals && imp.totals.par)}
+          ${recon('Book value', imp.sums.bookValue, imp.totals && imp.totals.bookValue)}
+          <div>Maturity and call status: ${sm.soonCount} Matures Soon, ${sm.likelyCount} Likely Callable, ${sm.callableCount} Callable${sm.noDateCount ? `, <span class="neg">${sm.noDateCount} Callable \u2013 no date</span>` : ''}${enriched.length - live.length ? `, ${enriched.length - live.length} matured` : ''}.</div>
+          ${imp.notes.map(n => `<div class="muted">${esc(n)}</div>`).join('')}
+        </div>
+        <div class="row3">
+          <label>Save to client<select id="impClient"><option value="">+ New client</option>${S.clients.map(c => `<option value="${esc(c.id)}"${c.id === imp.clientId ? ' selected' : ''}>${esc(c.name)}</option>`).join('')}</select></label>
+          <label${imp.clientId ? ' hidden' : ''} id="newWrap">New client name<input id="newName" value="${esc(imp.newName)}" placeholder="Bank name"></label>
+          <label>Pricing date (saved as the statement date)<input type="date" id="asOf" value="${esc(imp.asOf)}"></label>
+        </div>
+        <div class="actions"><button type="button" class="btn primary" id="saveImp">Save portfolio</button><button type="button" class="btn" id="cancelImp">Cancel</button></div>
+      </section>
+      <div id="prev"></div>`;
+    $('#impClient', area).addEventListener('change', e => { imp.clientId = e.target.value; drawImport(); });
+    $('#newName', area).addEventListener('input', e => { imp.newName = e.target.value; });
+    $('#asOf', area).addEventListener('change', e => { if (e.target.value) { imp.asOf = e.target.value; drawImport(); } });
+    $('#cancelImp', area).addEventListener('click', () => { S.imp = null; render(); });
+    $('#saveImp', area).addEventListener('click', saveImport);
+    const pc = holdingCols(enriched, false).filter(c => ['CUSIP', 'Description', 'Sector', 'Maturity Status', 'Call Status', 'Current Par', 'Coupon', 'Pays', 'Maturity', 'Next Call Date', 'Book Price', 'Book Value', 'Book Yield', 'Mkt Price', 'Market Value'].includes(c.label));
+    $('#prev', area).appendChild(table({ title: 'Preview', cols: pc, rows: enriched, maxHeight: 420, footer: sumFooter(pc), rowCls: r => r.inactive ? 'inactive' : '' }));
+  }
+  async function saveImport() {
+    const imp = S.imp;
+    if (!imp.asOf) { toast('Enter the pricing date.', 'err'); return; }
+    let c = client(imp.clientId);
+    if (!c) {
+      const name = String(imp.newName || '').trim();
+      if (!name) { toast('Enter a client name.', 'err'); return; }
+      if (S.clients.some(x => x.name.toLowerCase() === name.toLowerCase())) { toast('A client with that name already exists. Pick it from the list.', 'err'); return; }
+      c = { id: uid(), name, created: new Date().toISOString() };
+    }
+    if (imp.portfolio) c.portfolio = imp.portfolio;
+    const id = c.id + '|' + imp.asOf;
+    if (S.snaps.find(s => s.id === id) && !confirm(`${c.name} already has a report priced ${FMT.date(imp.asOf)}. Replace it?`)) return;
+    await Store.put('clients', c);
+    await Store.put('snapshots', { id, clientId: c.id, asOf: imp.asOf, fileName: imp.fileName, importedAt: new Date().toISOString(), source: 'insight', portfolio: imp.portfolio, totals: imp.totals, rows: imp.rows });
+    await Store.setSetting('lastClient', c.id);
+    const n = imp.rows.length;
+    S.imp = null; await reload(); S.clientId = c.id; S.snapId = id; S.view = 'dashboard'; S.tab = 'overview'; render();
+    toast(`Saved ${n} holdings for ${c.name}.`);
+  }
+  // ---------- settings ----------
+  function renderSettings(main) {
+    const c = client(S.clientId);
+    main.innerHTML = `
+      <div class="page-head"><div><h2>Settings</h2><div class="sub">All data is stored in this browser on this computer.</div></div></div>
+      <section class="panel"><div class="panel-head"><h3>Backup</h3></div>
+        <p class="note">Your data lives only in this browser. Export a backup regularly and keep it on a secure company drive. Use Import backup to restore it or to move it to another computer. Never upload a backup to GitHub.</p>
+        <div class="actions"><button type="button" class="btn primary" id="bkOut">Export backup</button>
+        <label class="btn">Import backup<input type="file" id="bkIn" accept=".json" hidden></label></div></section>
+      <section class="panel form"><div class="panel-head"><h3>Tax-equivalent yield</h3></div>
+        <div class="actions"><label class="inline">Federal tax rate <input type="number" id="taxRate" min="0" max="60" step="0.5" value="${esc(S.taxRate)}" class="short"> %</label></div>
+        <p class="note">TEY = book yield / (1 - tax rate) for tax-exempt holdings (report's Fed Exempt = Y). Taxable holdings use book yield.</p></section>
+      <section class="panel"><div class="panel-head"><h3>Clients</h3></div>
+        <table class="grid"><thead><tr><th>Client</th><th>Insight portfolio</th><th class="num">Reports</th><th>Latest pricing date</th><th></th></tr></thead><tbody>
+        ${S.clients.length ? S.clients.map(x => { const l = snapsFor(x.id); return `<tr><td><input class="rename" data-rn="${esc(x.id)}" value="${esc(x.name)}"></td><td>${esc(x.portfolio || '')}</td><td class="num">${l.length}</td><td>${l[0] ? FMT.date(l[0].asOf) : NA}</td><td class="num"><button type="button" class="btn small danger" data-delc="${esc(x.id)}">Delete client</button></td></tr>`; }).join('') : '<tr><td colspan="5" class="empty">No clients yet.</td></tr>'}
+        </tbody></table></section>
+      <section class="panel"><div class="panel-head"><h3>Reports${c ? ' &mdash; ' + esc(c.name) : ''}</h3></div>
+        ${c ? `<table class="grid"><thead><tr><th>Pricing date</th><th>File</th><th>Imported</th><th class="num">Holdings</th><th></th></tr></thead><tbody>
+        ${snapsFor(c.id).map(s => `<tr><td>${FMT.date(s.asOf)}</td><td>${esc(s.fileName || '')}</td><td>${FMT.date((s.importedAt || '').slice(0, 10))}</td><td class="num">${s.rows.length}</td><td class="num"><button type="button" class="btn small danger" data-dels="${esc(s.id)}">Delete</button></td></tr>`).join('') || '<tr><td colspan="5" class="empty">No reports.</td></tr>'}
+        </tbody></table>` : '<p class="na-block">Select a client first.</p>'}</section>`;
+    $('#bkOut').addEventListener('click', async () => { const data = await Store.exportAll(); download('portfolio-monitor-backup_' + todayIso() + '.json', new Blob([JSON.stringify(data)], { type: 'application/json' })); toast('Backup downloaded.'); });
+    $('#bkIn').addEventListener('change', async e => {
+      const f = e.target.files[0]; if (!f) return;
+      try {
+        const data = JSON.parse(await f.text());
+        const replace = confirm('OK = replace everything in this browser with the backup.\nCancel = merge the backup into what is here.');
+        await Store.importAll(data, replace); await reload(); render(); toast('Backup restored.');
+      } catch (err) { toast(err.message || 'Could not read that backup.', 'err'); }
+    });
+    $('#taxRate').addEventListener('change', async e => { const v = Math.max(0, Math.min(60, +e.target.value || 0)); S.taxRate = v; await Store.setSetting('taxRate', v); S.cache.clear(); toast('Tax rate saved.'); });
+    $$('input[data-rn]').forEach(inp => inp.addEventListener('change', async () => { const x = client(inp.dataset.rn); const v = inp.value.trim(); if (!v) { inp.value = x.name; return; } x.name = v; await Store.put('clients', x); await reload(); render(); toast('Renamed.'); }));
+    $$('button[data-delc]').forEach(b => b.addEventListener('click', async () => {
+      const x = client(b.dataset.delc); if (!confirm(`Delete ${x.name} and all of its reports from this browser?`)) return;
+      for (const s of snapsFor(x.id)) await Store.del('snapshots', s.id);
+      await Store.del('clients', x.id); await reload(); render(); toast('Client deleted.');
+    }));
+    $$('button[data-dels]').forEach(b => b.addEventListener('click', async () => { if (!confirm('Delete this report?')) return; await Store.del('snapshots', b.dataset.dels); await reload(); render(); toast('Report deleted.'); }));
+  }
+  // ---------- startup ----------
+  async function init() {
+    try { await Store.open(); } catch (e) { $('#main').innerHTML = '<div class="empty-state"><h2>Storage is blocked</h2><p>This browser is blocking local storage. Use Microsoft Edge or Chrome, and do not use a private/InPrivate window.</p></div>'; return; }
+    await reload();
+    $$('.nav button').forEach(b => b.addEventListener('click', () => { S.view = b.dataset.view; render(); }));
+    $('#clientSel').addEventListener('change', async e => { S.clientId = e.target.value; const l = snapsFor(S.clientId); S.snapId = l[0] ? l[0].id : null; await Store.setSetting('lastClient', S.clientId); if (S.view === 'import' || S.view === 'settings') { render(); return; } S.view = 'dashboard'; render(); });
+    $('#snapSel').addEventListener('change', e => { S.snapId = e.target.value; S.view = 'dashboard'; render(); });
+    if (!S.clients.length) S.view = 'import';
+    render();
+  }
+  return { init, _S: S, _render: render, _loadRows: null };
+})();
+if (typeof document !== 'undefined' && document.addEventListener) document.addEventListener('DOMContentLoaded', App.init);
+  </script>
+</body>
+</html>
